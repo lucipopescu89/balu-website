@@ -19,6 +19,8 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 - **Pozele din hero:** în `index.html`, în cele două rame (`frame--wide` și `frame--tall`). Fiecare `<img data-src="...">` în plus intră în rotație.
 - **Galeria de pe prima pagină:** în `index.html`, secțiunea `#galerie`. Fiecare `<button class="gallery__item">` este o poză; click pe ea o mărește.
 - **Harta lucrărilor:** în `index.html`, secțiunea `#harta`. Fiecare localitate este un buton cu coordonate (`data-lat`, `data-lng`). O recenzie nouă se adaugă ca `<figure class="review" data-review-for="...">` și apare automat pe hartă. Harta folosește Leaflet și OpenStreetMap, încărcate doar când se ajunge la hartă. Deschisă direct de pe calculator, harta folosește imagini Esri, pentru că OpenStreetMap le blochează în afara unui site publicat.
+- **Pozele lucrărilor:** în `assets/img/lucrari/`, câte un folder pentru fiecare lucrare (`01.jpg` = poza mare, `01-md.jpg` = varianta mică). Fiecare lucrare are pagina ei (`proiect-....html`), iar cardurile din Lucrări duc la ea. Pozele vechi din `assets/img/` (dsc-, hero-, scari-, usi-, masa-, mansarda-, intrare-) nu mai sunt folosite și se pot șterge.
+- **Logoul:** `assets/img/logo-dark.svg` (header) și `assets/img/logo-light.svg` (footer). Pentru un logo nou se înlocuiesc aceste două fișiere.
 - **Modelul 3D din secțiunea Proiectare 3D (prima pagină):** în `assets/js/model3d.js`. Dimensiunile mobilierului sunt la începutul fișierului, în centimetri (blocul `DIM`), iar culoarea în `CULOARE`. Modelul se încarcă doar când vizitatorul ajunge la secțiune.
 - **Numărul de WhatsApp din formular:** în `assets/js/main.js`, variabila `WHATSAPP`.
 - **Fotografii:** în `assets/img/` (lățime de aproximativ 1400 px, JPG).

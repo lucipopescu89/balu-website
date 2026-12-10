@@ -109,7 +109,7 @@ p { margin: 0; }
 .site-header { position: sticky; top: 0; z-index: 50; background: rgba(247,247,245,.96); border-bottom: 1px solid var(--line); backdrop-filter: blur(8px); }
 .site-header .container { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; }
 .logo { display: flex; align-items: center; min-height: 44px; flex: none; }
-.logo img { height: 26px; width: auto; }
+.logo img { height: 58px; width: auto; }
 .nav { display: flex; align-items: center; gap: 30px; font-size: 15px; font-weight: 500; }
 .nav a { text-decoration: none; padding: 10px 0; border-bottom: 1px solid transparent; }
 .nav a:hover { color: var(--ink); border-bottom-color: var(--line-2); }
@@ -406,7 +406,7 @@ p { margin: 0; }
   .stat strong { font-size: 30px; }
   .stats .container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; padding-top: 32px; padding-bottom: 32px; }
   .stat span { font-size: 14px; display: block; line-height: 1.45; }
-  .logo img { height: 22px; }
+  .logo img { height: 46px; }
   .site-header .container { min-height: 68px; }
   .btn-row .btn { flex: 1 1 auto; }
   .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; }
@@ -439,4 +439,17 @@ p { margin: 0; }
   .viewer3d__ui { left: 8px; right: 8px; bottom: 8px; }
   .viewer3d__btn { font-size: 12px; padding: 7px 8px; }
   .viewer3d__hint { display: none; }
+}
+
+/* ---------- galeria de pe paginile proiectelor: pozele se văd întregi (verticale și orizontale) ---------- */
+.project-gallery { column-count: 3; column-gap: 16px; }
+.project-gallery--2 { column-count: 2; }
+.project-gallery__item { position: relative; display: block; width: 100%; margin: 0 0 16px; padding: 0; border: 0; background: var(--sand); cursor: zoom-in; overflow: hidden; break-inside: avoid; -webkit-column-break-inside: avoid; }
+.project-gallery__item img { display: block; width: 100%; height: auto; transition: transform .8s ease; }
+.project-gallery__item:hover img { transform: scale(1.02); }
+.project-gallery__item:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.project-gallery__item .tags { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
+@media (max-width: 900px) {
+  .project-gallery { column-count: 2; column-gap: 10px; }
+  .project-gallery__item { margin-bottom: 10px; }
 }
