@@ -422,3 +422,21 @@ p { margin: 0; }
   .lightbox__bar [data-lb-count] { display: none; }
 }
 .nav .btn { padding: 0 20px; border-bottom: 1px solid var(--ink); }
+
+/* ---------- model 3D (prima pagină, Proiectare 3D) – codul este în assets/js/model3d.js ---------- */
+.viewer3d { background: linear-gradient(180deg, #F5F4F0 0%, #E2DFD8 100%); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.viewer3d.is-dragging { cursor: grabbing; }
+.viewer3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.viewer3d canvas:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.viewer3d .tags { pointer-events: none; }
+.viewer3d.is-ready .placeholder { visibility: hidden; }
+.viewer3d__ui { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }
+.viewer3d__btn { pointer-events: auto; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); font: 500 13px/1 var(--font-body); padding: 9px 12px; cursor: pointer; }
+.viewer3d__btn:hover, .viewer3d__btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.viewer3d__hint { font-size: 12px; color: var(--muted); text-align: right; transition: opacity .4s; }
+.viewer3d__hint.is-hidden { opacity: 0; }
+@media (max-width: 700px) {
+  .viewer3d__ui { left: 8px; right: 8px; bottom: 8px; }
+  .viewer3d__btn { font-size: 12px; padding: 7px 8px; }
+  .viewer3d__hint { display: none; }
+}
