@@ -103,7 +103,7 @@
     var label = form.querySelector('[data-step-label]');
     var bars = form.querySelectorAll('.progress .bar i');
     var progress = form.querySelector('.progress');
-    var names = ['Piesa', 'Detalii și poze', 'Date de contact'];
+    var names = ['Configurare piesă', 'Detalii și poze', 'Date de contact'];
     var current = 1;
 
     function show(n) {
@@ -124,8 +124,8 @@
     if (files && filesInfo) {
       files.addEventListener('change', function () {
         var n = files.files.length;
-        if (n > 5) { filesInfo.textContent = 'Maximum 5 imagini. Au fost alese ' + n + '.'; return; }
-        filesInfo.textContent = n ? n + (n === 1 ? ' fișier ales' : ' fișiere alese') : 'Până la 5 imagini: spațiul, o schiță, un desen tehnic sau piese de inspirație.';
+        if (n > 5) { filesInfo.textContent = 'Maximum 5 fișiere. Au fost alese ' + n + '.'; return; }
+        filesInfo.textContent = n ? n + (n === 1 ? ' fișier ales' : ' fișiere alese') : 'Până la 5 fișiere: fotografii ale spațiului, o schiță, un desen tehnic sau imagini de referință.';
       });
     }
 
@@ -340,7 +340,7 @@
         html += '<blockquote>' + esc(p.review.text) + '</blockquote>';
         if (p.review.work) html += '<p class="map-detail__work">' + esc(p.review.work) + '</p>';
       } else if (p.home) {
-        html += '<p class="muted">Aici se proiectează și se execută toate lucrările.</p>';
+        html += '<p class="muted">Locul în care fiecare proiect este gândit, prelucrat și finisat.</p>';
       }
       detail.innerHTML = html;
     }
