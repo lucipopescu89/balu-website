@@ -1,4 +1,4 @@
-# BALU – site atelier de tâmplărie
+# AtelierBalu – site atelier de tâmplărie
 
 Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică direct pe Vercel.
 
@@ -6,7 +6,7 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 
 | Fișier | Pagina |
 |---|---|
-| `index.html` | Pagina principală (hero, cifre, echipă, categorii, 3D, CNC, lucrări, clipuri, hartă, recenzii, shop, cerere ofertă) |
+| `index.html` | Pagina principală (hero cu poze care se schimbă, despre, categorii, lucrări recente, galerie, cum lucrăm, harta lucrărilor cu recenzii, cerere ofertă) |
 | `lucrari.html` | Portofoliu cu filtre pe categorii |
 | `proiect-scara-lemn-natur.html` | Exemplu de pagină de proiect (galerie, descriere, clip, proiecte similare) |
 | `atelier.html` | Povestea, echipa, proiectare 3D, atelier CNC, toate clipurile |
@@ -14,22 +14,24 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 
 ## Unde se schimbă lucrurile
 
-- **Logo:** se înlocuiesc `assets/img/logo-dark.svg` (pe fundal deschis) și `assets/img/logo-light.svg` (în footer), păstrând aceleași nume.
-- **Culori și fonturi:** la începutul fișierului `assets/css/style.css`, în blocul `:root`.
+- **Logo:** `assets/img/logo-dark.svg` (pe fundal deschis) și `assets/img/logo-light.svg` (în footer). Monograma AB este în `favicon.svg`.
+- **Culori și fonturi:** la începutul fișierului `assets/css/style.css`, în blocul `:root` (alb, piatră, antracit, cerneală; font Albert Sans).
+- **Pozele din hero:** în `index.html`, în cele două rame (`frame--wide` și `frame--tall`). Fiecare `<img data-src="...">` în plus intră în rotație.
+- **Galeria de pe prima pagină:** în `index.html`, secțiunea `#galerie`. Fiecare `<button class="gallery__item">` este o poză; click pe ea o mărește.
+- **Harta lucrărilor:** în `index.html`, secțiunea `#harta`. Fiecare localitate este un buton cu coordonate (`data-lat`, `data-lng`). O recenzie nouă se adaugă ca `<figure class="review" data-review-for="...">` și apare automat pe hartă. Harta folosește Leaflet și OpenStreetMap, încărcate doar când se ajunge la hartă. Deschisă direct de pe calculator, harta folosește imagini Esri, pentru că OpenStreetMap le blochează în afara unui site publicat.
 - **Numărul de WhatsApp din formular:** în `assets/js/main.js`, variabila `WHATSAPP`.
 - **Fotografii:** în `assets/img/` (lățime de aproximativ 1400 px, JPG).
-- **Clipul din hero:** în `index.html` există un comentariu care arată cum se înlocuiește poza cu un clip video.
 
 ## Ce rămâne de completat
 
-- Toate textele dintre paranteze pătrate: `[000]`, `[oraș, țară]`, `[contact@balu.ro]`, rețele sociale.
+- Textele dintre paranteze pătrate: `[contact@balu.ro]`, rețelele sociale, detaliile de pe pagina de proiect (`[de completat]`).
+- Localitatea fiecărei lucrări: pe cardurile din Lucrări apare acum doar categoria; localitatea se adaugă când e cunoscută.
 - Casetele cu linie punctată: randări 3D reale, fotografii sau clipuri CNC, povestea atelierului.
-- Recenziile sunt **exemple** și trebuie înlocuite cu recenzii reale.
+- Recenzii reale: deocamdată două (Costeni, Obârșia-Cloșani).
 - Fotografiile marcate „Vizualizare” sunt piese reale prezentate într-un ambient vizualizat digital.
 
 ## Pentru programare (etapa următoare)
 
 - Trimiterea reală a formularului (email și fotografii), de exemplu printr-un serviciu de formulare. Acum, formularul pregătește un mesaj pe WhatsApp.
 - Versiunile în germană și engleză (butoanele DE / EN afișează acum „în curând”).
-- Harta reală a lucrărilor.
 - Magazinul online.

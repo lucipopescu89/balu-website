@@ -1,4 +1,5 @@
-/* BALU – interacțiuni site (fără biblioteci externe) */
+/* AtelierBalu – interacțiuni site.
+   Singura bibliotecă externă este Leaflet (pentru hartă), încărcată doar când se ajunge la hartă. */
 (function () {
   'use strict';
 
@@ -136,13 +137,13 @@
       var consent = form.elements['acord'].checked;
       if (!name || !phone || !consent) {
         err.hidden = false;
-        err.textContent = 'Completați numele, telefonul și bifați acordul pentru prelucrarea datelor.';
+        err.textContent = 'Numele, telefonul și acordul pentru prelucrarea datelor sunt obligatorii.';
         return;
       }
       err.hidden = true;
       var d = new FormData(form);
       var lines = [
-        'Bună ziua! Cerere de ofertă de pe site-ul BALU:',
+        'Bună ziua! Cerere de ofertă de pe site-ul AtelierBalu:',
         '• Piesă: ' + d.get('piesa'),
         '• Esență: ' + d.get('esenta') + ' · Finisaj: ' + d.get('finisaj'),
         '• Dimensiuni: ' + (d.get('dimensiuni') || '-'),
@@ -163,7 +164,7 @@
   document.querySelectorAll('[data-notify]').forEach(function (f) {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      toast('Mulțumim! Anunțul vine la deschiderea magazinului.');
+      toast('Mulțumim. Anunțul vine la deschiderea magazinului.');
       f.reset();
     });
   });
@@ -172,6 +173,326 @@
   document.querySelectorAll('[data-video-soon]').forEach(function (b) {
     b.addEventListener('click', function () { toast('Filmarea din atelier vine în curând.'); });
   });
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- hero: ramele foto se schimbă pe rând ---------- */
+  document.querySelectorAll('[data-rotator]').forEach(function (frame) {
+    var imgs = frame.querySelectorAll('.frame__img img');
+    var cap = frame.querySelector('[data-caption]');
+    if (imgs.length < 2 || reduceMotion) return;
+    var cur = 0;
+    var interval = Number(frame.getAttribute('data-interval')) || 7000;
+    var offset = Number(frame.getAttribute('data-offset')) || 0;
+    var busy = false;
+    function ready(img, cb) {
+      if (img.getAttribute('src') && img.complete && img.naturalWidth) { cb(true); return; }
+      img.addEventListener('load', function () { cb(true); }, { once: true });
+      img.addEventListener('error', function () { cb(false); }, { once: true });
+      if (!img.getAttribute('src')) img.src = img.getAttribute('data-src');
+    }
+    function next() {
+      if (busy || document.hidden || !frame.offsetParent) return;
+      busy = true;
+      var n = (cur + 1) % imgs.length;
+      var img = imgs[n];
+      ready(img, function (ok) {
+        busy = false;
+        if (!ok) { cur = n; return; }
+        imgs[cur].classList.remove('is-on');
+        img.classList.add('is-on');
+        cur = n;
+        if (cap) {
+          cap.style.opacity = '0';
+          setTimeout(function () { cap.textContent = img.alt; cap.style.opacity = '1'; }, 350);
+        }
+        var after = imgs[(n + 1) % imgs.length];
+        if (!after.getAttribute('src')) after.src = after.getAttribute('data-src');
+      });
+    }
+    setTimeout(function () { next(); setInterval(next, interval); }, interval + offset);
+  });
+
+  /* ---------- galerie cu imagine mărită ---------- */
+  var ICON = {
+    close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>',
+    prev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 4l-8 8 8 8"></path></svg>',
+    next: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 4l8 8-8 8"></path></svg>'
+  };
+  document.querySelectorAll('[data-lightbox-group]').forEach(function (group) {
+    var items = Array.prototype.slice.call(group.querySelectorAll('button'));
+    if (!items.length) return;
+    var lb, big, cap, count, btnClose, cur = 0, lastFocus = null, touchX = null;
+    function build() {
+      lb = document.createElement('div');
+      lb.className = 'lightbox';
+      lb.hidden = true;
+      lb.setAttribute('role', 'dialog');
+      lb.setAttribute('aria-modal', 'true');
+      lb.setAttribute('aria-label', 'Galerie foto');
+      lb.innerHTML = '<img class="lightbox__img" alt="">' +
+        '<div class="lightbox__bar"><span data-lb-cap></span><span data-lb-count></span></div>' +
+        '<button class="lightbox__close" type="button" aria-label="Închide galeria">' + ICON.close + '</button>' +
+        '<button class="lightbox__prev" type="button" aria-label="Poza anterioară">' + ICON.prev + '</button>' +
+        '<button class="lightbox__next" type="button" aria-label="Poza următoare">' + ICON.next + '</button>';
+      document.body.appendChild(lb);
+      big = lb.querySelector('.lightbox__img');
+      cap = lb.querySelector('[data-lb-cap]');
+      count = lb.querySelector('[data-lb-count]');
+      btnClose = lb.querySelector('.lightbox__close');
+      btnClose.addEventListener('click', close);
+      lb.querySelector('.lightbox__prev').addEventListener('click', function () { show(cur - 1); });
+      lb.querySelector('.lightbox__next').addEventListener('click', function () { show(cur + 1); });
+      lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+      lb.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') close();
+        else if (e.key === 'ArrowLeft') show(cur - 1);
+        else if (e.key === 'ArrowRight') show(cur + 1);
+        else if (e.key === 'Tab') {
+          var f = lb.querySelectorAll('button');
+          var first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+      lb.addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+      lb.addEventListener('touchend', function (e) {
+        if (touchX === null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+        touchX = null;
+      });
+    }
+    function show(n) {
+      cur = (n + items.length) % items.length;
+      var src = items[cur].querySelector('img');
+      big.src = src.getAttribute('data-full') || src.currentSrc || src.src;
+      big.alt = src.alt;
+      cap.textContent = src.alt;
+      count.textContent = (cur + 1) + ' / ' + items.length;
+    }
+    function open(n) {
+      if (!lb) build();
+      lastFocus = document.activeElement;
+      show(n);
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+      btnClose.focus();
+    }
+    function close() {
+      lb.hidden = true;
+      document.body.style.overflow = '';
+      if (lastFocus) lastFocus.focus();
+    }
+    items.forEach(function (b, i) {
+      var img = b.querySelector('img');
+      if (img && !b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Mărește poza: ' + img.alt);
+      b.addEventListener('click', function () { open(i); });
+    });
+  });
+
+  /* ---------- harta lucrărilor (Leaflet, încărcat la cerere) ---------- */
+  var mapEl = document.querySelector('[data-map]');
+  var mapList = document.querySelector('[data-map-list]');
+  if (mapEl && mapList) {
+    var detail = document.querySelector('[data-map-detail]');
+    var statusEl = mapEl.querySelector('[data-map-status]');
+    var activeId = null, map = null, layer = null, markers = {}, allBounds = null;
+
+    var places = Array.prototype.map.call(mapList.querySelectorAll('button[data-place]'), function (b) {
+      var id = b.getAttribute('data-place');
+      var rev = document.querySelector('[data-review-for="' + id + '"]');
+      var workEl = rev && rev.querySelector('[data-review-work]');
+      var p = {
+        id: id,
+        name: b.textContent.trim(),
+        region: b.getAttribute('data-region') || '',
+        lat: Number(b.getAttribute('data-lat')),
+        lng: Number(b.getAttribute('data-lng')),
+        home: b.hasAttribute('data-home'),
+        review: rev ? { text: rev.querySelector('blockquote').textContent.trim(), work: workEl ? workEl.textContent.trim() : '' } : null,
+        button: b
+      };
+      var mk = document.createElement('i');
+      mk.className = 'mk' + (p.home ? ' mk--home' : p.review ? ' mk--review' : '');
+      mk.setAttribute('aria-hidden', 'true');
+      b.insertBefore(mk, b.firstChild);
+      if (p.review) b.setAttribute('aria-label', p.name + ', cu recenzie');
+      return p;
+    });
+    var byId = {};
+    places.forEach(function (p) { byId[p.id] = p; });
+
+    function excerpt(text) {
+      var t = text.replace(/^[„"]|[”"]$/g, '');
+      var parts = t.match(/[^.!?]+[.!?]+/g) || [t];
+      var pick = parts.filter(function (x) { return x.trim().length >= 20; })[0] || parts[0];
+      pick = pick.trim();
+      return pick.length > 110 ? pick.slice(0, 107) + '…' : pick;
+    }
+    function renderDetail(p) {
+      var kind = p.home ? 'Atelierul' : (p.review ? 'Lucrare cu recenzie' : 'Lucrare montată');
+      var html = '<span class="map-detail__meta">' + esc(kind) + '</span>' +
+        '<p class="map-detail__place">' + esc(p.name) + '</p>' +
+        '<p class="map-detail__work">' + esc(p.region) + '</p>';
+      if (p.review) {
+        html += '<blockquote>' + esc(p.review.text) + '</blockquote>';
+        if (p.review.work) html += '<p class="map-detail__work">' + esc(p.review.work) + '</p>';
+      } else if (p.home) {
+        html += '<p class="muted">Aici se proiectează și se execută toate lucrările.</p>';
+      }
+      detail.innerHTML = html;
+    }
+    function select(p, fly) {
+      activeId = p.id;
+      places.forEach(function (x) { x.button.setAttribute('aria-pressed', x.id === p.id ? 'true' : 'false'); });
+      renderDetail(p);
+      if (!map) return;
+      if (fly) {
+        map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 11), { duration: reduceMotion ? 0 : 0.8 });
+        map.once('moveend', function () { if (markers[p.id]) markers[p.id].openTooltip(); });
+      } else {
+        draw();
+        if (markers[p.id]) markers[p.id].openTooltip();
+      }
+    }
+    places.forEach(function (p) {
+      p.button.setAttribute('aria-pressed', 'false');
+      p.button.addEventListener('click', function () {
+        /* pe ecrane mici lista e sub hartă: se urcă la hartă ca să se vadă punctul */
+        if (window.innerWidth <= 1080) mapEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        select(p, true);
+      });
+    });
+    document.querySelectorAll('[data-show-place]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = byId[b.getAttribute('data-show-place')];
+        if (!p) return;
+        document.getElementById('harta').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+        setTimeout(function () { select(p, true); }, reduceMotion ? 0 : 450);
+      });
+    });
+
+    function tipHtml(p) {
+      var h = '<strong>' + esc(p.name) + '</strong>';
+      if (p.home) h += '<em>Atelierul AtelierBalu</em>';
+      if (p.review) h += '<em>„' + esc(excerpt(p.review.text)) + '”</em>';
+      return h;
+    }
+    function draw() {
+      if (!map) return;
+      layer.clearLayers();
+      markers = {};
+      var R = 40;
+      var pts = places.map(function (p) { return { p: p, pt: map.latLngToLayerPoint([p.lat, p.lng]) }; });
+      var used = [];
+      var atMax = map.getZoom() >= map.getMaxZoom();
+      pts.forEach(function (a, i) {
+        if (used[i]) return;
+        var group = [a];
+        used[i] = true;
+        if (!atMax) {
+          pts.forEach(function (b, j) {
+            if (!used[j] && a.pt.distanceTo(b.pt) < R) { group.push(b); used[j] = true; }
+          });
+        }
+        if (group.length === 1) {
+          var p = a.p;
+          var cls = 'pin-ab' + (p.home ? ' pin-ab--home' : p.review ? ' pin-ab--review' : '') + (p.id === activeId ? ' is-active' : '');
+          var size = p.home ? 22 : 18;
+          var m = L.marker([p.lat, p.lng], {
+            icon: L.divIcon({ className: '', html: '<span class="' + cls + '"></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] }),
+            title: p.name, alt: p.name, riseOnHover: true, zIndexOffset: p.home ? 500 : (p.review ? 300 : 0)
+          });
+          m.bindTooltip(tipHtml(p), { direction: 'top', offset: [0, -10], className: 'map-tip' });
+          m.on('click', function () { select(p, false); });
+          m.addTo(layer);
+          markers[p.id] = m;
+        } else {
+          var lat = 0, lng = 0, hasHome = false;
+          group.forEach(function (g) { lat += g.p.lat; lng += g.p.lng; if (g.p.home) hasHome = true; });
+          var names = group.map(function (g) { return esc(g.p.name); }).join(', ');
+          var c = L.marker([lat / group.length, lng / group.length], {
+            icon: L.divIcon({ className: '', html: '<span class="pin-cluster' + (hasHome ? ' pin-cluster--home' : '') + '">' + group.length + '</span>', iconSize: [38, 38], iconAnchor: [19, 19] }),
+            title: group.length + ' lucrări', alt: group.length + ' lucrări', zIndexOffset: 1000
+          });
+          c.bindTooltip('<strong>' + group.length + ' lucrări</strong><em>' + names + '</em>', { direction: 'top', offset: [0, -16], className: 'map-tip' });
+          c.on('click', function () {
+            var bb = L.latLngBounds(group.map(function (g) { return [g.p.lat, g.p.lng]; }));
+            map.flyToBounds(bb, { padding: [80, 80], maxZoom: 12, duration: reduceMotion ? 0 : 0.8 });
+          });
+          c.addTo(layer);
+        }
+      });
+    }
+    function initMap() {
+      if (statusEl) statusEl.remove();
+      map = L.map(mapEl, { scrollWheelZoom: false, minZoom: 4, maxZoom: 14, zoomSnap: 0.5 });
+      /* Pe site-ul publicat: OpenStreetMap. Deschis direct de pe calculator (file://), OpenStreetMap
+         blochează imaginile hărții, așa că pentru previzualizare se folosesc imaginile Esri. */
+      var isLocal = location.protocol === 'file:';
+      L.tileLayer(isLocal
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
+        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: isLocal ? 'Tiles &copy; Esri' : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+      map.attributionControl.setPrefix(false);
+      allBounds = L.latLngBounds(places.map(function (p) { return [p.lat, p.lng]; }));
+      map.fitBounds(allBounds, { padding: [56, 56] });
+      /* zoom cu rotița doar după un click pe hartă, ca pagina să se deruleze normal */
+      map.on('click focus', function () { map.scrollWheelZoom.enable(); });
+      map.on('mouseout blur', function () { map.scrollWheelZoom.disable(); });
+      var Reset = L.Control.extend({
+        options: { position: 'topright' },
+        onAdd: function () {
+          var wrap = L.DomUtil.create('div', 'leaflet-bar');
+          var b = L.DomUtil.create('button', 'map-reset', wrap);
+          b.type = 'button';
+          b.textContent = 'Toată harta';
+          L.DomEvent.disableClickPropagation(wrap);
+          L.DomEvent.on(b, 'click', function () { map.flyToBounds(allBounds, { padding: [56, 56], duration: reduceMotion ? 0 : 0.8 }); });
+          return wrap;
+        }
+      });
+      map.addControl(new Reset());
+      layer = L.layerGroup().addTo(map);
+      map.on('zoomend', draw);
+      draw();
+    }
+    function loadLeaflet() {
+      return new Promise(function (resolve, reject) {
+        if (window.L) { resolve(); return; }
+        var css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+        css.crossOrigin = '';
+        document.head.appendChild(css);
+        var js = document.createElement('script');
+        js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        js.crossOrigin = '';
+        js.onload = resolve;
+        js.onerror = reject;
+        document.head.appendChild(js);
+      });
+    }
+    function start() {
+      loadLeaflet().then(initMap).catch(function () {
+        if (statusEl) statusEl.textContent = 'Harta nu s-a putut încărca. Toate localitățile sunt în listă.';
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+      }, { rootMargin: '600px 0px' });
+      io.observe(mapEl);
+    } else {
+      start();
+    }
+  }
 
   /* ---------- an curent în footer ---------- */
   document.querySelectorAll('[data-year]').forEach(function (y) { y.textContent = new Date().getFullYear(); });
