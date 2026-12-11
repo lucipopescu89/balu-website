@@ -365,6 +365,15 @@
     });
   });
 
+  /* ---------- buton care deschide o galerie ascunsă (ex. „Galerie foto” de pe prima pagină) ---------- */
+  document.querySelectorAll('[data-open-gallery]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = document.querySelector(b.getAttribute('data-open-gallery'));
+      var first = g && g.querySelector('button');
+      if (first) first.click();
+    });
+  });
+
   /* ---------- harta lucrărilor (Leaflet, încărcat la cerere) ---------- */
   var mapEl = document.querySelector('[data-map]');
   var mapList = document.querySelector('[data-map-list]');
