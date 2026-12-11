@@ -33,7 +33,7 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 
 - Textele dintre paranteze pătrate: `[contact@balu.ro]`, rețelele sociale, detaliile de pe pagina de proiect (`[de completat]`).
 - Localitatea fiecărei lucrări: pe cardurile din Lucrări apare acum doar categoria; localitatea se adaugă când e cunoscută.
-- Casetele cu linie punctată: randări 3D reale și alte fotografii. Povestea atelierului (pagina Atelierul) are încă textul exemplu.
+- Casetele cu linie punctată: randări 3D reale și alte fotografii.
 - Recenzii reale: deocamdată două (Costeni, Obârșia-Cloșani).
 - Fotografiile marcate „Vizualizare” sunt piese reale prezentate într-un ambient vizualizat digital.
 
