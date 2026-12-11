@@ -160,6 +160,58 @@
     });
   }
 
+  /* ---------- formular de rezervare (paginile pieselor din Shop) ---------- */
+  document.querySelectorAll('[data-reserve-form]').forEach(function (f) {
+    var step1 = f.querySelector('[data-reserve-step="1"]');
+    var step2 = f.querySelector('[data-reserve-step="2"]');
+    var custom = f.querySelector('[data-custom-size]');
+    var err = f.querySelector('.form-error');
+    function alteDimensiuni() { return f.elements['varianta'].value === 'alte'; }
+    f.querySelectorAll('input[name="varianta"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        if (custom) custom.hidden = !alteDimensiuni();
+        if (alteDimensiuni()) f.elements['dimensiuni'].focus();
+      });
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = f.elements['nume'].value.trim();
+      var phone = f.elements['telefon'].value.trim();
+      var dims = f.elements['dimensiuni'].value.trim();
+      if (!name || !phone || !f.elements['acord'].checked) {
+        err.hidden = false;
+        err.textContent = 'Numele, telefonul și acordul pentru prelucrarea datelor sunt obligatorii.';
+        return;
+      }
+      if (alteDimensiuni() && !dims) {
+        err.hidden = false;
+        err.textContent = 'Lipsesc dimensiunile dorite.';
+        f.elements['dimensiuni'].focus();
+        return;
+      }
+      err.hidden = true;
+      var priceEl = document.querySelector('.product-price [data-price]');
+      var lines = [
+        'Bună ziua! Rezervare din Shop-ul AtelierBalu:',
+        '• Piesă: ' + f.getAttribute('data-product'),
+        '• Preț afișat: ' + (priceEl ? priceEl.textContent : 'la cerere'),
+        '• Dimensiuni: ' + (alteDimensiuni() ? 'alte dimensiuni – ' + dims : 'ca în fotografii (' + f.getAttribute('data-dims') + ')'),
+        '• Livrare: ' + (f.elements['localitate'].value.trim() || '-'),
+        '• Mesaj: ' + (f.elements['mesaj'].value.trim() || '-'),
+        '• Nume: ' + name + ' · Telefon: ' + phone,
+        '• Pagina: ' + location.href.split('#')[0]
+      ];
+      var wa = f.querySelector('[data-whatsapp]');
+      if (wa) wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
+      step1.hidden = true;
+      step2.hidden = false;
+      var top = f.getBoundingClientRect().top + window.scrollY - 100;
+      if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+    });
+    var back = f.querySelector('[data-reserve-back]');
+    if (back) back.addEventListener('click', function () { step2.hidden = true; step1.hidden = false; });
+  });
+
   /* ---------- formular „anunță-mă" (shop) ---------- */
   document.querySelectorAll('[data-notify]').forEach(function (f) {
     f.addEventListener('submit', function (e) {
@@ -176,6 +228,27 @@
 
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- clipuri scurte (assets/video): pornesc singure, fără sunet, doar cât sunt pe ecran ---------- */
+  var clips = document.querySelectorAll('video[data-clip]');
+  if (clips.length) {
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      clips.forEach(function (v) { v.controls = true; });
+    } else {
+      var clipIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var v = en.target;
+          if (en.isIntersecting) {
+            var pr = v.play();
+            if (pr && pr.catch) pr.catch(function () { v.controls = true; });
+          } else {
+            v.pause();
+          }
+        });
+      }, { threshold: 0.2 });
+      clips.forEach(function (v) { v.muted = true; clipIO.observe(v); });
+    }
+  }
 
   /* ---------- hero: ramele foto se schimbă pe rând ---------- */
   document.querySelectorAll('[data-rotator]').forEach(function (frame) {

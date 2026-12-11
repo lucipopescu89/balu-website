@@ -453,3 +453,70 @@ p { margin: 0; }
   .project-gallery { column-count: 2; column-gap: 10px; }
   .project-gallery__item { margin-bottom: 10px; }
 }
+
+/* ---------- Proiectare 3D (prima pagină): textul sus, modelul 3D și poza mari, pe toată lățimea secțiunii ---------- */
+.proiectare__head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 40px 72px; margin-bottom: 48px; }
+.proiectare__media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.proiectare__media figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+@media (max-width: 900px) { .proiectare__head { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .proiectare__head { margin-bottom: 32px; }
+  .proiectare__media { grid-template-columns: 1fr; gap: 28px; }
+}
+
+/* ---------- Shop: carduri, pagina piesei, formular de rezervare (prețurile sunt în assets/js/shop.js) ---------- */
+.product__text { display: flex; flex-direction: column; gap: 4px; }
+.product__text .card-meta { font-size: 15px; color: var(--muted); }
+.product__text .price { margin-top: 4px; }
+.price-eur { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.price-eur[hidden], .reserve-form [hidden] { display: none !important; }
+.product-section { padding: 48px 0 96px; }
+.product-page { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px 64px; align-items: start; margin-top: 28px; }
+.product-page__gallery { display: flex; flex-direction: column; gap: 8px; }
+.product-page__info { position: sticky; top: 104px; gap: 20px; }
+.product-title { font-size: clamp(34px, 3.4vw, 48px); line-height: 1.08; }
+.product-price { margin: 0; font-family: var(--font-head); font-size: 30px; font-weight: 400; letter-spacing: -0.01em; }
+.product-price .price-eur { font-family: var(--font-body); font-size: 17px; letter-spacing: 0; }
+.product-page__info .lead { font-size: 19px; }
+.facts--stack { grid-template-columns: 1fr; gap: 10px; }
+.facts--stack > div { display: flex; justify-content: space-between; gap: 16px; }
+.facts--stack dd { text-align: right; }
+.product-note { margin: 0; font-size: 15px; color: var(--muted); padding-left: 14px; border-left: 2px solid var(--ink); }
+.product-reserve { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px 72px; align-items: start; }
+.reserve-form { padding: 36px; gap: 24px; background: var(--bg); }
+.reserve-form .form-step { gap: 22px; }
+.buy-steps { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; counter-reset: pas; }
+.buy-steps li { counter-increment: pas; display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; font-size: 16px; }
+.buy-steps li::before { content: counter(pas, decimal-leading-zero); grid-row: span 2; font-weight: 500; color: var(--muted); }
+.buy-steps strong { font-weight: 500; }
+.buy-steps span { color: var(--muted); }
+@media (max-width: 960px) {
+  .product-page, .product-reserve { grid-template-columns: minmax(0, 1fr); }
+  .product-page__info { position: static; order: -1; }
+}
+@media (max-width: 720px) {
+  .product-section { padding: 32px 0 72px; }
+  .reserve-form { padding: 24px 18px; }
+  .product-price { font-size: 26px; }
+}
+
+/* ---------- clipuri scurte (assets/video): pornesc singure, fără sunet, când ajung pe ecran ---------- */
+.clip { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.clip video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--sand); }
+.clip--wide video { aspect-ratio: 21 / 9; }
+.clip--43 video { aspect-ratio: 4 / 3; }
+.clip--54 video { aspect-ratio: 5 / 4; }
+.clip--portrait video { aspect-ratio: 4 / 5; }
+.section--dark .clip video { background: #2E3336; }
+.section--dark .fig-cap { color: var(--muted-dark); }
+.section--dark .checks svg { color: var(--muted-dark); }
+@media (max-width: 720px) {
+  .clip--wide video { aspect-ratio: 4 / 3; }
+}
+.clip-row { display: flex; flex-wrap: wrap; gap: 24px 16px; align-items: flex-start; }
+.clip-row > .clip { flex: 1 1 100%; }
+.clip-row > .clip--vertical { flex: 0 1 360px; }
+.clip--vertical video { aspect-ratio: 9 / 16; }
+@media (max-width: 720px) {
+  .clip-row > .clip--vertical { flex: 1 1 calc(50% - 8px); }
+}
