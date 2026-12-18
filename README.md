@@ -6,7 +6,7 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 
 | Fișier | Pagina |
 |---|---|
-| `index.html` | Pagina principală (hero cu poze care se schimbă, despre, categorii, lucrări recente, galerie, cum lucrăm, harta lucrărilor cu recenzii, cerere ofertă) |
+| `index.html` | Pagina principală, 7 secțiuni: landing cu poze care se schimbă, bara cu cifre, galeria mozaic, Proiectare 3D cu cei 4 pași, Atelier CNC, harta lucrărilor cu recenzii, cererea de ofertă |
 | `lucrari.html` | Portofoliu cu filtre pe categorii |
 | `proiect-scara-lemn-natur.html` | Exemplu de pagină de proiect (galerie, descriere, clip, proiecte similare) |
 | `atelier.html` | Clipul din atelier, povestea, proiectare 3D și atelier CNC |
@@ -18,8 +18,10 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 - **Logo:** `assets/img/logo-dark.svg` (pe fundal deschis) și `assets/img/logo-light.svg` (în footer). Monograma AB este în `favicon.svg` (iconița din tabul browserului); `favicon.ico` și `apple-touch-icon.png` sunt aceeași iconiță pentru Safari și pentru ecranul telefonului.
 - **Culori și fonturi:** la începutul fișierului `assets/css/style.css`, în blocul `:root` (alb, piatră, antracit, cerneală; font Albert Sans).
 - **Pozele din hero:** în `index.html`, în cele două rame (`frame--wide` și `frame--tall`). Fiecare `<img data-src="...">` în plus intră în rotație.
-- **Galeria de pe prima pagină:** în `index.html`, secțiunea `#galerie`. Fiecare `<button class="gallery__item">` este o poză; click pe ea o mărește.
-- **Harta lucrărilor:** în `index.html`, secțiunea `#harta`. Fiecare localitate este un buton cu coordonate (`data-lat`, `data-lng`). O recenzie nouă se adaugă ca `<figure class="review" data-review-for="...">` și apare automat pe hartă. Harta folosește Leaflet și OpenStreetMap, încărcate doar când se ajunge la hartă. Deschisă direct de pe calculator, harta folosește imagini Esri, pentru că OpenStreetMap le blochează în afara unui site publicat.
+- **Galeria de pe prima pagină:** în `index.html`, secțiunea `#galerie`. Fiecare `<button class="mosaic__item">` este o poză; click pe ea o mărește și arată linkul spre pagina lucrării (`data-project`). Locul fiecărei poze îl dă litera din clasă (`mosaic__a` … `mosaic__k`), iar desenul mozaicului este în `assets/css/style.css`, la `.mosaic` (`grid-template-areas`). Ultima casetă, cu săgeata, duce la pagina Lucrări. Pe telefon se văd 7 poze, restul apar la mărire.
+- **Pașii de lucru:** în `index.html`, secțiunea `#proiectare`, lista `proiectare__steps`.
+- **Pozele de la Atelier CNC (prima pagină):** în `index.html`, secțiunea `#cnc`, cele trei `<a class="cnc__item">`. Prima (`cnc__item--tall`) este verticală, celelalte două sunt orizontale.
+- **Harta lucrărilor:** în `index.html`, secțiunea `#harta`. Fiecare localitate este un buton cu coordonate (`data-lat`, `data-lng`), în lista care se deschide sub hartă. O recenzie nouă se adaugă ca `<figure class="review" data-review-for="...">`, lângă hartă, și apare automat pe ea; textele lungi se scurtează singure, cu butonul „Citește tot”. La o localitate nouă se schimbă și cifra din bara cu experiența („13 localități”). Harta folosește Leaflet și OpenStreetMap, încărcate doar când se ajunge la hartă. Deschisă direct de pe calculator, harta folosește imagini Esri, pentru că OpenStreetMap le blochează în afara unui site publicat.
 - **Pozele lucrărilor:** în `assets/img/lucrari/`, câte un folder pentru fiecare lucrare (`01.jpg` = poza mare, `01-md.jpg` = varianta mică). Fiecare lucrare are pagina ei (`proiect-....html`), iar cardurile din Lucrări duc la ea. Pozele vechi din `assets/img/` (dsc-, hero-, scari-, usi-, masa-, mansarda-, intrare-) nu mai sunt folosite și se pot șterge.
 - **Logoul:** `assets/img/logo-dark.svg` (header) și `assets/img/logo-light.svg` (footer). Pentru un logo nou se înlocuiesc aceste două fișiere.
 - **Modelul 3D din secțiunea Proiectare 3D (prima pagină):** în `assets/js/model3d.js`. Dimensiunile mobilierului sunt la începutul fișierului, în centimetri (blocul `DIM`), iar culoarea în `CULOARE`. Modelul se încarcă doar când vizitatorul ajunge la secțiune.

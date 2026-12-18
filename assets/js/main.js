@@ -287,6 +287,29 @@
     setTimeout(function () { next(); setInterval(next, interval); }, interval + offset);
   });
 
+  /* ---------- recenzii lungi: primele rânduri, apoi „Citește tot” ---------- */
+  document.querySelectorAll('.map-reviews .review').forEach(function (rev) {
+    var q = rev.querySelector('blockquote');
+    if (!q) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link-arrow review__more';
+    b.textContent = 'Citește tot';
+    b.setAttribute('aria-expanded', 'false');
+    b.hidden = true;
+    q.insertAdjacentElement('afterend', b);
+    q.classList.add('is-short');
+    function check() { if (q.classList.contains('is-short')) b.hidden = q.scrollHeight <= q.clientHeight + 2; }
+    b.addEventListener('click', function () {
+      var short = q.classList.toggle('is-short');
+      b.textContent = short ? 'Citește tot' : 'Mai puțin';
+      b.setAttribute('aria-expanded', short ? 'false' : 'true');
+    });
+    window.addEventListener('resize', check);
+    window.addEventListener('load', check);
+    check();
+  });
+
   /* ---------- galerie cu imagine mărită ---------- */
   var ICON = {
     close: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>',
@@ -296,7 +319,7 @@
   document.querySelectorAll('[data-lightbox-group]').forEach(function (group) {
     var items = Array.prototype.slice.call(group.querySelectorAll('button'));
     if (!items.length) return;
-    var lb, big, cap, count, btnClose, cur = 0, lastFocus = null, touchX = null;
+    var lb, big, cap, count, link, btnClose, cur = 0, lastFocus = null, touchX = null;
     function build() {
       lb = document.createElement('div');
       lb.className = 'lightbox';
@@ -305,7 +328,7 @@
       lb.setAttribute('aria-modal', 'true');
       lb.setAttribute('aria-label', 'Galerie foto');
       lb.innerHTML = '<img class="lightbox__img" alt="">' +
-        '<div class="lightbox__bar"><span data-lb-cap></span><span data-lb-count></span></div>' +
+        '<div class="lightbox__bar"><span data-lb-cap></span><a data-lb-link hidden>Vezi lucrarea</a><span data-lb-count></span></div>' +
         '<button class="lightbox__close" type="button" aria-label="Închide galeria">' + ICON.close + '</button>' +
         '<button class="lightbox__prev" type="button" aria-label="Poza anterioară">' + ICON.prev + '</button>' +
         '<button class="lightbox__next" type="button" aria-label="Poza următoare">' + ICON.next + '</button>';
@@ -313,6 +336,7 @@
       big = lb.querySelector('.lightbox__img');
       cap = lb.querySelector('[data-lb-cap]');
       count = lb.querySelector('[data-lb-count]');
+      link = lb.querySelector('[data-lb-link]');
       btnClose = lb.querySelector('.lightbox__close');
       btnClose.addEventListener('click', close);
       lb.querySelector('.lightbox__prev').addEventListener('click', function () { show(cur - 1); });
@@ -323,7 +347,7 @@
         else if (e.key === 'ArrowLeft') show(cur - 1);
         else if (e.key === 'ArrowRight') show(cur + 1);
         else if (e.key === 'Tab') {
-          var f = lb.querySelectorAll('button');
+          var f = lb.querySelectorAll('button, a[href]:not([hidden])');
           var first = f[0], last = f[f.length - 1];
           if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
           else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -344,6 +368,10 @@
       big.alt = src.alt;
       cap.textContent = src.alt;
       count.textContent = (cur + 1) + ' / ' + items.length;
+      /* pe prima pagină, fiecare poză are și link spre pagina lucrării */
+      var project = items[cur].getAttribute('data-project');
+      link.hidden = !project;
+      if (project) link.href = project; else link.removeAttribute('href');
     }
     function open(n) {
       if (!lb) build();
@@ -369,7 +397,6 @@
   var mapEl = document.querySelector('[data-map]');
   var mapList = document.querySelector('[data-map-list]');
   if (mapEl && mapList) {
-    var detail = document.querySelector('[data-map-detail]');
     var statusEl = mapEl.querySelector('[data-map-status]');
     var activeId = null, map = null, layer = null, markers = {}, allBounds = null;
 
@@ -396,6 +423,8 @@
     });
     var byId = {};
     places.forEach(function (p) { byId[p.id] = p; });
+    var total = document.querySelector('.map-places__label');
+    if (total) total.textContent = 'Toate cele ' + places.length + ' localități';
 
     function excerpt(text) {
       var t = text.replace(/^[„"]|[”"]$/g, '');
@@ -404,23 +433,10 @@
       pick = pick.trim();
       return pick.length > 110 ? pick.slice(0, 107) + '…' : pick;
     }
-    function renderDetail(p) {
-      var kind = p.home ? 'Atelierul' : (p.review ? 'Lucrare cu recenzie' : 'Lucrare montată');
-      var html = '<span class="map-detail__meta">' + esc(kind) + '</span>' +
-        '<p class="map-detail__place">' + esc(p.name) + '</p>' +
-        '<p class="map-detail__work">' + esc(p.region) + '</p>';
-      if (p.review) {
-        html += '<blockquote>' + esc(p.review.text) + '</blockquote>';
-        if (p.review.work) html += '<p class="map-detail__work">' + esc(p.review.work) + '</p>';
-      } else if (p.home) {
-        html += '<p class="muted">Aici se proiectează și se execută toate lucrările.</p>';
-      }
-      detail.innerHTML = html;
-    }
     function select(p, fly) {
       activeId = p.id;
       places.forEach(function (x) { x.button.setAttribute('aria-pressed', x.id === p.id ? 'true' : 'false'); });
-      renderDetail(p);
+      document.querySelectorAll('[data-review-for]').forEach(function (f) { f.classList.toggle('is-active', f.getAttribute('data-review-for') === p.id); });
       if (!map) return;
       if (fly) {
         map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 11), { duration: reduceMotion ? 0 : 0.8 });
@@ -433,8 +449,8 @@
     places.forEach(function (p) {
       p.button.setAttribute('aria-pressed', 'false');
       p.button.addEventListener('click', function () {
-        /* pe ecrane mici lista e sub hartă: se urcă la hartă ca să se vadă punctul */
-        if (window.innerWidth <= 1080) mapEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+        /* lista e sub hartă: dacă harta nu se vede întreagă, se urcă la ea */
+        if (mapEl.getBoundingClientRect().top < 80) mapEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
         select(p, true);
       });
     });
@@ -442,7 +458,7 @@
       b.addEventListener('click', function () {
         var p = byId[b.getAttribute('data-show-place')];
         if (!p) return;
-        document.getElementById('harta').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+        mapEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: window.innerWidth <= 1080 ? 'start' : 'nearest' });
         setTimeout(function () { select(p, true); }, reduceMotion ? 0 : 450);
       });
     });
