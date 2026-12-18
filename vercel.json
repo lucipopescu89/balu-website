@@ -1,4 +1,8 @@
 {
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "regions": ["fra1"],
+  "functions": {
+    "api/cerere.js": { "maxDuration": 30 }
+  }
 }

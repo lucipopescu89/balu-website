@@ -1,0 +1,9 @@
+{
+  "name": "atelierbalu-site",
+  "private": true,
+  "type": "module",
+  "description": "Site AtelierBalu. Dependența de mai jos e folosită doar de api/cerere.js (trimiterea cererilor pe e-mail).",
+  "dependencies": {
+    "nodemailer": "10.6.7"
+  }
+}

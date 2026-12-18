@@ -96,6 +96,114 @@
     });
   });
 
+  /* ---------- trimiterea cererilor pe e-mailul atelierului ----------
+     Formularele trimit cererea la /api/cerere (fișierul api/cerere.js), care o pune pe e-mail.
+     Merge doar pe site-ul publicat; deschis local, rămâne varianta cu WhatsApp. */
+  var MAX_ATASAMENTE = 5;
+  var MAX_TOTAL = 4000000; /* cât încape într-o cerere, cu fotografii cu tot */
+
+  function citesteFisier(f) {
+    return new Promise(function (ok, nu) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1] || ''); };
+      r.onerror = nu;
+      r.readAsDataURL(f);
+    });
+  }
+
+  /* fotografiile se micșorează înainte de trimitere, ca să plece repede și de pe telefon */
+  function micsoreaza(f, latura, calitate) {
+    return new Promise(function (ok, nu) {
+      var url = URL.createObjectURL(f);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth || 1200, h = img.naturalHeight || 1200;
+        var k = Math.min(1, latura / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * k));
+        c.height = Math.max(1, Math.round(h * k));
+        var x = c.getContext('2d');
+        x.fillStyle = '#fff';
+        x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok(c.toDataURL('image/jpeg', calitate).split(',')[1] || '');
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); nu(new Error('imagine')); };
+      img.src = url;
+    });
+  }
+
+  function pregatesteFisiere(lista) {
+    var toate = Array.prototype.slice.call(lista || []);
+    var bune = [], neatasate = toate.slice(MAX_ATASAMENTE).map(function (f) { return f.name; });
+    var loc = MAX_TOTAL;
+    function pune(f, nume, tip, continut) {
+      if (!continut || continut.length > loc) { neatasate.push(f.name); return; }
+      loc -= continut.length;
+      bune.push({ nume: nume, tip: tip, continut: continut });
+    }
+    function original(f) {
+      if (f.size * 4 / 3 > loc) { neatasate.push(f.name); return null; }
+      return citesteFisier(f).then(function (b) { pune(f, f.name, f.type || 'application/octet-stream', b); });
+    }
+    return toate.slice(0, MAX_ATASAMENTE).reduce(function (lant, f) {
+      return lant.then(function () {
+        if (f.type.indexOf('image/') !== 0) return original(f);
+        return micsoreaza(f, 1600, 0.8).then(function (b) {
+          return b.length > MAX_TOTAL / MAX_ATASAMENTE ? micsoreaza(f, 1200, 0.65) : b;
+        }).then(function (b) {
+          pune(f, f.name.replace(/\.[^.]+$/, '') + '.jpg', 'image/jpeg', b);
+        }, function () { return original(f); });
+      }).catch(function () { neatasate.push(f.name); });
+    }, Promise.resolve()).then(function () { return { fisiere: bune, neatasate: neatasate }; });
+  }
+
+  function trimiteCerere(date) {
+    var stop = window.AbortController ? new AbortController() : null;
+    var ceas = setTimeout(function () { if (stop) stop.abort(); }, 40000);
+    return fetch('/api/cerere', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(date),
+      signal: stop ? stop.signal : undefined
+    }).then(function (r) {
+      return r.ok ? r.json() : { ok: false };
+    }).then(function (r) { return !!(r && r.ok); }, function () { return false; })
+      .then(function (bine) { clearTimeout(ceas); return bine; });
+  }
+
+  /* câmp ascuns, pe care îl completează doar roboții */
+  function capcana(f) {
+    var c = document.createElement('input');
+    c.type = 'text'; c.name = 'site_web'; c.tabIndex = -1; c.autocomplete = 'off';
+    c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+    f.appendChild(c);
+  }
+
+  function asteapta(btn, da) {
+    if (!btn) return;
+    if (da) { btn.setAttribute('data-text', btn.textContent); btn.textContent = 'Se trimite…'; }
+    else { btn.textContent = btn.getAttribute('data-text') || btn.textContent; }
+    btn.disabled = da;
+  }
+
+  /* Ultimul pas al formularului: titlul și textul depind de ce s-a întâmplat cu e-mailul.
+     Textele sunt în pagină: data-trimis (a plecat) și data-netrimis (nu a plecat). */
+  function arataRezultat(pas, stare, neatasate) {
+    pas.querySelectorAll('[data-trimis]').forEach(function (el) {
+      el.textContent = el.getAttribute(stare ? 'data-trimis' : 'data-netrimis');
+    });
+    var bifa = pas.querySelector('.play');
+    if (bifa) bifa.style.display = stare ? '' : 'none';
+    var nota = pas.querySelector('[data-neatasate]');
+    if (nota) {
+      nota.hidden = !(stare && neatasate.length);
+      nota.textContent = nota.hidden ? '' : 'Aceste fișiere nu au încăput în e-mail și se pot trimite pe WhatsApp: ' + neatasate.join(', ') + '.';
+    }
+  }
+
   /* ---------- formular cerere ofertă (3 pași) ---------- */
   var form = document.querySelector('[data-quote-form]');
   if (form) {
@@ -119,6 +227,7 @@
       b.addEventListener('click', function () { show(Number(b.getAttribute('data-go'))); });
     });
 
+    capcana(form);
     var files = form.querySelector('input[type="file"]');
     var filesInfo = form.querySelector('[data-files-info]');
     if (files && filesInfo) {
@@ -155,8 +264,18 @@
       ];
       var wa = form.querySelector('[data-whatsapp]');
       if (wa) wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
-      /* TODO programare: trimiterea reală a formularului (email + poze) printr-un serviciu de formulare */
-      show(4);
+      var btn = form.querySelector('button[type="submit"]');
+      asteapta(btn, true);
+      pregatesteFisiere(files && files.files).then(function (p) {
+        return trimiteCerere({
+          tip: 'oferta', piesa: d.get('piesa'), nume: name, telefon: phone, email: (d.get('email') || '').trim(),
+          acord: consent, site_web: d.get('site_web'), randuri: lines.slice(1), fisiere: p.fisiere, neatasate: p.neatasate
+        }).then(function (bine) {
+          asteapta(btn, false);
+          arataRezultat(form.querySelector('[data-step="4"]'), bine, p.neatasate);
+          show(4);
+        });
+      });
     });
   }
 
@@ -166,6 +285,7 @@
     var step2 = f.querySelector('[data-reserve-step="2"]');
     var custom = f.querySelector('[data-custom-size]');
     var err = f.querySelector('.form-error');
+    capcana(f);
     function alteDimensiuni() { return f.elements['varianta'].value === 'alte'; }
     f.querySelectorAll('input[name="varianta"]').forEach(function (r) {
       r.addEventListener('change', function () {
@@ -203,10 +323,19 @@
       ];
       var wa = f.querySelector('[data-whatsapp]');
       if (wa) wa.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(lines.join('\n'));
-      step1.hidden = true;
-      step2.hidden = false;
-      var top = f.getBoundingClientRect().top + window.scrollY - 100;
-      if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+      var btn = f.querySelector('button[type="submit"]');
+      asteapta(btn, true);
+      trimiteCerere({
+        tip: 'rezervare', piesa: f.getAttribute('data-product'), nume: name, telefon: phone,
+        acord: true, site_web: f.elements['site_web'].value, randuri: lines.slice(1)
+      }).then(function (bine) {
+        asteapta(btn, false);
+        arataRezultat(step2, bine, []);
+        step1.hidden = true;
+        step2.hidden = false;
+        var top = f.getBoundingClientRect().top + window.scrollY - 100;
+        if (window.scrollY > top) window.scrollTo({ top: top, behavior: 'smooth' });
+      });
     });
     var back = f.querySelector('[data-reserve-back]');
     if (back) back.addEventListener('click', function () { step2.hidden = true; step1.hidden = false; });
@@ -286,6 +415,68 @@
     }
     setTimeout(function () { next(); setInterval(next, interval); }, interval + offset);
   });
+
+  /* ---------- tipografie: cum se împart textele pe rânduri ----------
+     Se aplică singură pe toate paginile, și pentru textele adăugate mai târziu:
+     1. cuvintele scurte (în, la, de, cu, și…), cifrele și numele compuse nu rămân despărțite la capăt de rând;
+     2. ultimul cuvânt dintr-un text nu rămâne singur pe rând;
+     3. o propoziție nouă începe pe rând nou dacă nu mai are loc lângă cea dinainte. */
+  (function () {
+    var NB = '\u00A0', MAX = 26; /* cât de lung poate fi un grup legat; la titlurile mari e mai scurt */
+    var scurte = /^[(„"]?(a|al|ai|ale|o|un|în|la|de|din|cu|pe|și|să|se|ca|nu|mai|sau|sub|prin|spre|până|după|e|fi|i|am|ați|mi|îi)$/i;
+    var numar = /^[(]?[\dØ][\d.,–]*$/;
+    var perechi = /^(Uniunii Europene|Pădurea Neagră|județul Gorj|satul Padeș|Startup Nation|utilaje CNC|utilajele CNC|model 3D|modelul 3D|Proiectare 3D|lemn masiv|lemn natur|piese unicat|fața locului|pe CNC)/i;
+    function leaga(text, final, max) {
+      max = max || MAX;
+      /* cuvintele cu cratimă (logo-uri, le-am) nu se rup la cratimă */
+      text = text.replace(/([A-Za-zĂÂÎȘȚăâîșț])-(?=[A-Za-zĂÂÎȘȚăâîșț])/g, '$1-\u2060');
+      var parti = text.split(/([ \t\r\n]+)/), out = parti[0] || '', lant = out.length;
+      /* parti = cuvânt, spațiu, cuvânt, spațiu… */
+      var ultim = parti.length - 1;
+      var inceput = 0; /* câte cuvinte au trecut de la începutul propoziției */
+      for (var k = 2; k < parti.length; k += 2) {
+        var a = parti[k - 2], b = parti[k];
+        inceput = /[.!?][”"]?$/.test(a) ? 0 : inceput + 1;
+        var lipit = a && b && (scurte.test(a) || numar.test(a) || a === '×' || b === '×' || a === 'Ø' || b === '·' ||
+          perechi.test(a + ' ' + b) ||
+          (k > 2 && inceput > 0 && inceput < 3 && k > 2 * inceput + 1) ||
+          (final && k === ultim && parti.length >= 7 && (a + b).length < 24));
+        if (lipit && lant + b.length + 1 <= max) { out += NB + b; lant += b.length + 1; }
+        else { out += (a === '' && k === 2 ? parti[1] : ' ') + b; lant = b.length; }
+      }
+      return out;
+    }
+    var sel = 'h1, h2, h3, p, p > a, li, li > span, dd, figcaption, blockquote, .card-title, .card-meta, .stat span';
+    document.querySelectorAll('main, footer').forEach(function (zona) {
+      zona.querySelectorAll(sel).forEach(function (el) {
+        if (el.closest('form, .map-list, [data-carousel], nav') && !el.closest('.cta-band')) return;
+        var max = el.tagName === 'H1' ? 16 : MAX;
+        if (!el.children.length) {
+          var text = el.textContent.replace(/\s+/g, ' ').trim();
+          if (!text) return;
+          var prop = text.match(/[^.!?]+[.!?]+[”"]?(?=\s|$)|[^.!?]+$/g) || [text];
+          prop = prop.map(function (p) { return p.trim(); }).filter(Boolean);
+          if (el.tagName === 'P' && prop.length > 1 && prop.length < 4 && text.length < 260 && prop.join(' ') === text) {
+            el.textContent = '';
+            prop.forEach(function (p, i) {
+              var s = document.createElement('span');
+              s.className = 'prop';
+              s.textContent = leaga(p, true, max);
+              if (i) el.appendChild(document.createTextNode(' '));
+              el.appendChild(s);
+            });
+          } else el.textContent = leaga(text, true, max);
+          return;
+        }
+        Array.prototype.forEach.call(el.childNodes, function (n, i, all) {
+          if (n.nodeType === 3 && n.nodeValue.trim()) {
+            var m = n.nodeValue.match(/^(\s*)([\s\S]*?)(\s*)$/);
+            n.nodeValue = m[1] + leaga(m[2], i === all.length - 1, max) + m[3];
+          }
+        });
+      });
+    });
+  })();
 
   /* ---------- recenzii lungi: primele rânduri, apoi „Citește tot” ---------- */
   document.querySelectorAll('.map-reviews .review').forEach(function (rev) {

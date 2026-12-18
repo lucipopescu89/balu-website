@@ -45,7 +45,7 @@ a:hover { color: var(--muted); }
 .section { padding: 120px 0; }
 .section--paper { background: var(--sand); }
 .section--dark { background: var(--anthracite); color: var(--on-dark); }
-.section--dark .muted, .section--dark .lead { color: var(--muted-dark); }
+.section--dark .muted, .section--dark .lead, .section--dark .card-meta { color: var(--muted-dark); }
 .section--dark .eyebrow { color: var(--muted-dark); }
 .section--dark a { color: var(--on-dark); }
 .split { display: flex; flex-wrap: wrap; align-items: center; gap: 56px 72px; }
@@ -64,6 +64,12 @@ h1, h2, h3, .h-display { font-family: var(--font-head); font-weight: 400; letter
 .lead { margin: 0; font-size: 20px; line-height: 1.5; color: var(--muted); max-width: 60ch; }
 .muted { color: var(--muted); }
 p { margin: 0; }
+
+/* ---------- împărțirea textului pe rânduri (completată de „tipografie” din assets/js/main.js) ----------
+   Titlurile și textele scurte se împart echilibrat, iar paragrafele nu lasă un cuvânt singur pe ultimul rând. */
+h1, h2, h3, figcaption, .card-title, .card-meta, .stat span, .checks li, .cta-band p, .mosaic__all span { text-wrap: balance; }
+p, li, dd, blockquote, .lead { text-wrap: pretty; }
+.prop { display: inline-block; text-wrap: inherit; }
 .link-arrow { font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; padding: 10px 0; white-space: nowrap; }
 .link-arrow:hover { text-decoration-thickness: 2px; color: var(--ink); }
 
@@ -183,18 +189,11 @@ p { margin: 0; }
 
 /* ---------- galerie (homepage): mozaic de poze pe fundal închis; ultima casetă duce la Lucrări ---------- */
 .mosaic {
-  display: grid; gap: 12px; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(48px, 6.4vw, 92px);
+  display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(150px, 24.6vw, 354px);
   grid-template-areas:
-    "a a b b b c"
-    "a a b b b c"
-    "a a b b b c"
-    "a a b b b d"
-    "a a e f f d"
-    "g h e f f d"
-    "g h e f f z"
-    "g h j k k z"
-    "i i j k k z"
-    "i i j k k z";
+    "a a b b"
+    "a a c d"
+    "e f f z";
 }
 .mosaic__item { position: relative; display: block; padding: 0; border: 0; background: #2E3336; cursor: zoom-in; overflow: hidden; min-height: 0; }
 .mosaic__item img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
@@ -202,10 +201,9 @@ p { margin: 0; }
 .mosaic__item:focus-visible { outline: 2px solid var(--on-dark); outline-offset: 3px; }
 .mosaic__item .tag { position: absolute; left: 10px; top: 10px; font-family: var(--font-body); }
 .mosaic__a { grid-area: a; } .mosaic__b { grid-area: b; } .mosaic__c { grid-area: c; } .mosaic__d { grid-area: d; }
-.mosaic__e { grid-area: e; } .mosaic__f { grid-area: f; } .mosaic__g { grid-area: g; } .mosaic__h { grid-area: h; }
-.mosaic__b img { object-position: 50% 0; }
-.mosaic__i { grid-area: i; } .mosaic__j { grid-area: j; } .mosaic__k { grid-area: k; }
-.section--dark .mosaic__all { grid-area: z; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 22px; background: var(--bg); color: var(--ink); cursor: pointer; text-decoration: none; font-size: 20px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; }
+.mosaic__e { grid-area: e; } .mosaic__f { grid-area: f; } 
+.mosaic__f img { object-position: 50% 0; }
+.section--dark .mosaic__all { grid-area: z; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; padding: 22px; background: var(--bg); color: var(--ink); cursor: pointer; text-decoration: none; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; }
 .mosaic__all svg { width: 100%; max-width: 110px; height: auto; transition: transform .3s ease; }
 .mosaic__all:hover svg { transform: translateX(10px); }
 
@@ -213,14 +211,15 @@ p { margin: 0; }
 .cnc__head { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 32px 72px; margin-bottom: 48px; }
 .btn-row--mid { align-items: center; gap: 12px 28px; }
 .checks--2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 24px; }
-.cnc__media { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 16px; height: clamp(420px, 40vw, 520px); }
-.cnc__video { grid-row: span 2; min-height: 0; }
+.cnc__media { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.cnc__video { min-height: 0; }
 .cnc__media .cnc__video video { flex: 1 1 0; height: 100%; min-height: 0; aspect-ratio: auto; }
-.cnc__item { position: relative; display: block; overflow: hidden; background: var(--sand); min-height: 0; }
-.cnc__item--tall { grid-row: span 2; }
+.cnc__item { display: flex; flex-direction: column; gap: 10px; text-decoration: none; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.cnc__item > span { display: block; overflow: hidden; aspect-ratio: 2 / 3; background: var(--sand); }
 .cnc__item img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
+.cnc__item:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .cnc__item:hover img { transform: scale(1.025); }
-.cnc__item .tag { position: absolute; left: 12px; bottom: 12px; font-size: 13px; padding: 6px 10px; color: var(--ink); }
+.cnc__video .fig-cap { line-height: 1.6; }
 
 /* ---------- lightbox ---------- */
 .lightbox { position: fixed; inset: 0; z-index: 200; display: grid; grid-template-rows: 1fr auto; background: #141617; color: var(--on-dark); padding: 64px 88px 24px; }
@@ -418,8 +417,10 @@ p { margin: 0; }
 @media (max-width: 900px) {
   .home-hero__head { grid-template-columns: 1fr; }
   .cnc__head { grid-template-columns: 1fr; }
-  .cnc__media { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 56vw 32vw 32vw; height: auto; }
-  .cnc__video { grid-column: span 2; grid-row: auto; }
+  .cnc__media { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; }
+  .cnc__video { grid-column: 1 / -1; }
+  .cnc__media .cnc__video video { flex: none; height: auto; aspect-ratio: 16 / 9; }
+  .cnc__item > span { aspect-ratio: 3 / 4; }
 }
 @media (max-width: 720px) {
   .container { padding: 0 20px; }
@@ -443,14 +444,14 @@ p { margin: 0; }
   .logo img { height: 46px; }
   .site-header .container { min-height: 68px; }
   .btn-row .btn { flex: 1 1 auto; }
-  .mosaic { gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 13vw;
-    grid-template-areas: "b b" "b b" "b b" "b b" "a c" "a c" "a c" "a c" "f d" "f d" "f d" "f d" "g h" "g h" "g h" "g h" "z z" "z z"; }
-  .mosaic__e, .mosaic__i, .mosaic__j, .mosaic__k { display: none; }
-  .section--dark .mosaic__all { flex-direction: row; align-items: center; padding: 20px; }
-  .mosaic__all svg { width: 72px; flex: none; }
+  .mosaic { gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 50vw;
+    grid-template-rows: 84vw 50vw 50vw 50vw 44vw;
+    grid-template-areas: "a a" "b b" "c d" "f f" "e z"; }
+  .section--dark .mosaic__all { padding: 18px; font-size: 18px; }
+  .mosaic__all svg { width: 72px; }
   .lightbox__bar { flex-direction: column; gap: 4px; }
   .cnc__head { margin-bottom: 32px; }
-  .cnc__media { gap: 8px; grid-template-rows: 72vw 44vw 44vw; }
+  .cnc__media { gap: 18px 8px; }
   .map-canvas { height: 300px; }
   .map-reviews { grid-template-columns: 1fr; }
   .map-reviews .review { padding: 18px 20px; }
@@ -483,6 +484,17 @@ p { margin: 0; }
 }
 
 /* ---------- galeria de pe paginile proiectelor: pozele se văd întregi (verticale și orizontale) ---------- */
+/* grilă ordonată, cu același crop la toate pozele și clipurile (paginile pieselor CNC) */
+.project-grid { display: grid; gap: 16px; align-items: start; }
+.project-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.project-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.project-grid .project-gallery__item { margin: 0; aspect-ratio: 3 / 4; }
+.project-grid .project-gallery__item img { height: 100%; object-fit: cover; }
+.project-grid .project-grid__wide { grid-column: 1 / -1; aspect-ratio: 1800 / 662; }
+.project-grid .clip video { aspect-ratio: 3 / 4; }
+@media (max-width: 900px) { .project-grid { gap: 10px; } .project-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .project-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .project-grid--3 > :first-child { grid-column: 1 / -1; } }
 .project-gallery { column-count: 3; column-gap: 16px; }
 .project-gallery--2 { column-count: 2; }
 .project-gallery__item { position: relative; display: block; width: 100%; margin: 0 0 16px; padding: 0; border: 0; background: var(--sand); cursor: zoom-in; overflow: hidden; break-inside: avoid; -webkit-column-break-inside: avoid; }
@@ -497,20 +509,25 @@ p { margin: 0; }
 
 /* ---------- Proiectare 3D (prima pagină): titlul, modelul 3D și poza mari, apoi cei 4 pași ---------- */
 .proiectare__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 72px; margin-bottom: 40px; }
-.proiectare__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; margin-top: 48px; }
+.proiectare__steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 28px; }
 @media (max-width: 1080px) { .proiectare__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
-  .proiectare__steps { grid-template-columns: 1fr; gap: 0; margin-top: 36px; }
+  .proiectare__steps { grid-template-columns: 1fr; gap: 0; }
   .proiectare__steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 4px 0; padding: 14px 0; border-top-color: var(--line-2); }
   .proiectare__steps li:first-child { border-top-color: var(--ink); }
   .proiectare__steps .num { line-height: 26px; }
   .proiectare__steps p { grid-column: 2; line-height: 1.5; }
 }
-.proiectare__media { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.proiectare__media { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; margin-top: 48px; }
+/* poza își păstrează proporția, iar modelul 3D se întinde la aceeași înălțime */
+.proiectare__media .media { aspect-ratio: 1200 / 1024; }
+.proiectare__media .viewer3d { aspect-ratio: auto; flex: 1 1 auto; }
+.proiectare__media .media img { width: 100%; height: 100%; object-fit: cover; }
 .proiectare__media figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 @media (max-width: 720px) {
   .proiectare__head { margin-bottom: 32px; }
-  .proiectare__media { grid-template-columns: 1fr; gap: 28px; }
+  .proiectare__media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 28px; }
+  .proiectare__media .media, .proiectare__media .viewer3d { aspect-ratio: 6 / 7; flex: none; }
 }
 
 /* ---------- Shop: carduri, pagina piesei, formular de rezervare (prețurile sunt în assets/js/shop.js) ---------- */
