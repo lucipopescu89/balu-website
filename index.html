@@ -32,38 +32,27 @@
 </header>
 <main id="continut" class="home">
 
-<section class="home-hero">
-  <div class="container">
-    <div class="home-hero__head">
-      <h1 class="h1">De la scări la&nbsp;sculptură</h1>
-      <div class="home-hero__side">
-        <p class="lead">Mobilier, uși, panouri, firme și piese unicat, la comandă. Proiectate 3D și executate în atelierul nostru din Padeș, Gorj, cu montaj în România, în Germania și în restul Uniunii Europene.</p>
-        <div class="btn-row"><a class="btn" href="#contact">Cere ofertă</a><a class="btn btn--ghost" href="lucrari.html">Vezi lucrările</a></div>
-      </div>
+<section class="hero-full hero-full--inalt">
+  <!-- Pozele mari de la început: late cât ecranul și mai înalte decât el, așa că se văd tot mai mult la derulare.
+       Se schimbă singure, iar un click pe poză trece la următoarea. Pentru o poză nouă se adaugă încă un rând
+       <img data-src="..." alt="...">, cu o poză verticală de cel puțin 1920 px lățime (.webp sau .jpg).
+       object-position spune ce parte din poză rămâne la vedere (stânga-dreapta, sus-jos). -->
+  <div class="frame" data-rotator data-interval="8000" data-offset="0">
+    <div class="frame__img">
+      <img class="is-on" src="assets/img/home/mana-curenta-inalt-1920.webp" srcset="assets/img/home/mana-curenta-inalt-900.webp 900w, assets/img/home/mana-curenta-inalt-1440.webp 1440w, assets/img/home/mana-curenta-inalt-1920.webp 1920w, assets/img/home/mana-curenta-inalt-2560.webp 2560w" sizes="(max-width: 720px) 130vw, 100vw" alt="Mână curentă, balustri și trepte din lemn natur" style="object-position: 50% 18%" fetchpriority="high">
+      <img data-src="assets/img/home/masa-rotunda-inalt-1920.webp" data-srcset="assets/img/home/masa-rotunda-inalt-900.webp 900w, assets/img/home/masa-rotunda-inalt-1440.webp 1440w, assets/img/home/masa-rotunda-inalt-1920.webp 1920w, assets/img/home/masa-rotunda-inalt-2560.webp 2560w" sizes="(max-width: 720px) 130vw, 100vw" alt="Masă rotundă din lemn masiv, cu picior central" style="object-position: 50% 55%">
+      <img data-src="assets/img/home/scara-neagra-inalt-1920.webp" data-srcset="assets/img/home/scara-neagra-inalt-900.webp 900w, assets/img/home/scara-neagra-inalt-1440.webp 1440w, assets/img/home/scara-neagra-inalt-1920.webp 1920w, assets/img/home/scara-neagra-inalt-2560.webp 2560w" sizes="(max-width: 720px) 130vw, 100vw" alt="Lamele antracit sub scară, de aproape" style="object-position: 50% 60%">
+      <img data-src="assets/img/home/panou-relief-inalt-1920.webp" data-srcset="assets/img/home/panou-relief-inalt-900.webp 900w, assets/img/home/panou-relief-inalt-1440.webp 1440w, assets/img/home/panou-relief-inalt-1920.webp 1920w, assets/img/home/panou-relief-inalt-2560.webp 2560w" sizes="(max-width: 720px) 130vw, 100vw" alt="Panou din lemn masiv sculptat în relief pe CNC, în lumină laterală" style="object-position: 50% 10%">
     </div>
-    <!-- Pozele din hero: fiecare ramă arată pe rând imaginile din ea.
-         Pentru o poză nouă se adaugă încă un rând <img data-src="..." alt="...">.
-         Prima imagine din fiecare ramă are src (se vede imediat), restul au data-src (se încarcă la rând). -->
-    <div class="frames">
-      <figure class="frame frame--wide" data-rotator data-interval="7000" data-offset="0">
-        <div class="frame__img">
-          <img class="is-on" src="assets/img/lucrari/hero/scara-natur.jpg" alt="Scară din lemn natur cu trepte deschise, lângă un perete de piatră" fetchpriority="high">
-          <img data-src="assets/img/lucrari/hero/scara-antracit.jpg" alt="Scară antracit cu balustradă din lamele verticale">
-          <img data-src="assets/img/lucrari/hero/masa-rotunda.jpg" alt="Masă rotundă din lemn masiv, cu picior central">
-          <img data-src="assets/img/lucrari/hero/birou-frasin.jpg" alt="Birou din frasin cu sertare suspendate">
-        </div>
-        <figcaption data-caption>Scară din lemn natur cu trepte deschise, lângă un perete de piatră</figcaption>
-      </figure>
-      <figure class="frame frame--tall" data-rotator data-interval="7000" data-offset="3500">
-        <div class="frame__img">
-          <img class="is-on" src="assets/img/lucrari/hero/sculptura-cnc.jpg" alt="Sculptură din lemn, frezată pe CNC">
-          <img data-src="assets/img/lucrari/hero/birou-imbinare.jpg" alt="Îmbinarea piciorului de birou cu sertarul">
-          <img data-src="assets/img/lucrari/hero/usa-antracit.jpg" alt="Ușă antracit, deschisă spre bucătărie">
-          <img data-src="assets/img/lucrari/hero/scara-natur-sus.jpg" alt="Scară din lemn natur, văzută de sus">
-          <img data-src="assets/img/lucrari/hero/scara-antracit-detaliu.jpg" alt="Lamele antracit și treaptă, de aproape">
-        </div>
-        <figcaption data-caption>Sculptură din lemn, frezată pe CNC</figcaption>
-      </figure>
+    <button class="frame__next" type="button" data-next aria-label="Poza următoare"></button>
+  </div>
+  <div class="hero-full__text section--dark">
+    <div class="container">
+      <h1 class="h1">De la scări la&nbsp;sculptură</h1>
+      <div class="hero-full__side">
+        <p class="lead">Mobilier, uși, panouri, firme și piese unicat, la comandă. Proiectate 3D și executate în atelierul nostru din Padeș, Gorj, cu montaj în România, în Germania și în restul Uniunii Europene.</p>
+        <div class="btn-row"><a class="btn btn--light" href="#contact">Cere ofertă</a><a class="btn btn--ghost" href="lucrari.html">Vezi lucrările</a></div>
+      </div>
     </div>
   </div>
 </section>
@@ -80,39 +69,37 @@
 <section class="section section--dark" id="galerie">
   <div class="container">
     <div class="section-head"><div><h2 class="h2">Galerie</h2></div></div>
-    <!-- Mozaicul: fiecare <button> este o poză. Click pe ea o mărește, cu link spre pagina lucrării (data-project).
-         Pentru altă poză se schimbă src, data-full, alt și data-project; locul din mozaic îl dă litera din clasă (mosaic__a ... mosaic__f).
-         Ultima casetă, cu săgeata, duce la pagina Lucrări. -->
-    <div class="mosaic" data-lightbox-group>
-      <button class="mosaic__item mosaic__a" type="button" data-project="proiect-scara-antracit.html"><img src="assets/img/lucrari/scara-antracit/01-md.jpg" data-full="assets/img/lucrari/scara-antracit/01.jpg" alt="Scară antracit cu balustradă din lamele" loading="lazy"></button>
-      <button class="mosaic__item mosaic__b" type="button" data-project="proiect-scara-antracit.html"><img src="assets/img/lucrari/hero/scara-antracit.jpg" data-full="assets/img/lucrari/scara-antracit/02.jpg" alt="Scara antracit, cu lamele pe toată înălțimea" loading="lazy"></button>
-      <button class="mosaic__item mosaic__c" type="button" data-project="proiect-usi-natur.html"><img src="assets/img/lucrari/usi-natur/05-md.jpg" data-full="assets/img/lucrari/usi-natur/05.jpg" alt="Feronerie din bronz pe o ușă din lemn natur" loading="lazy"></button>
-      <button class="mosaic__item mosaic__d" type="button" data-project="proiect-panouri-relief.html"><img src="assets/img/lucrari/panouri-relief/02-md.jpg" data-full="assets/img/lucrari/panouri-relief/02.jpg" alt="Panou din lemn sculptat în relief pe CNC" loading="lazy"></button>
-      <button class="mosaic__item mosaic__e" type="button" data-project="proiect-masa-rotunda.html"><img src="assets/img/lucrari/masa-rotunda/05-md.jpg" data-full="assets/img/lucrari/masa-rotunda/05.jpg" alt="Blatul unei mese rotunde din lemn masiv" loading="lazy"></button>
-      <button class="mosaic__item mosaic__f" type="button" data-project="proiect-birou-frasin.html"><img src="assets/img/lucrari/birou-frasin/01-md.jpg" data-full="assets/img/lucrari/birou-frasin/01.jpg" alt="Birou din frasin cu sertare suspendate" loading="lazy"></button>
-      <a class="mosaic__item mosaic__all" href="lucrari.html"><span>Toate lucrările, pe categorii</span><svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 20h58M43 3l17 17-17 17"></path></svg></a>
-    </div>
+  </div>
+  <!-- Mozaicul, din margine în margine: fiecare <button> este o poză. Click pe ea o mărește, cu link spre pagina lucrării (data-project).
+       Pentru altă poză se schimbă src, srcset, data-full, alt și data-project; locul din mozaic îl dă litera din clasă (mosaic__a ... mosaic__f).
+       Ultima casetă, cu săgeata, duce la pagina Lucrări. -->
+  <div class="mosaic" data-lightbox-group>
+    <button class="mosaic__item mosaic__a" type="button" data-project="proiect-scara-antracit.html"><img src="assets/img/home/v-scara-antracit-720.jpg" srcset="assets/img/home/v-scara-antracit-720.jpg 720w, assets/img/home/v-scara-antracit-1100.jpg 1100w, assets/img/home/v-scara-antracit-1440.jpg 1440w" sizes="(max-width: 720px) 100vw, 50vw" data-full="assets/img/lucrari/scara-antracit/01.jpg" alt="Scară antracit cu balustradă din lamele" loading="lazy" style="object-position: 50% 62%"></button>
+    <button class="mosaic__item mosaic__b" type="button" data-project="proiect-birou-frasin.html"><img src="assets/img/home/birou-1280.jpg" srcset="assets/img/home/birou-1280.jpg 1280w, assets/img/home/birou-1920.jpg 1920w, assets/img/home/birou-2720.jpg 2720w" sizes="(max-width: 720px) 100vw, 50vw" data-full="assets/img/lucrari/birou-frasin/01.jpg" alt="Birou din frasin cu sertare suspendate" loading="lazy" style="object-position: 50% 35%"></button>
+    <button class="mosaic__item mosaic__c" type="button" data-project="proiect-scara-lemn-natur.html"><img src="assets/img/home/v-scara-natur-sus-720.jpg" srcset="assets/img/home/v-scara-natur-sus-720.jpg 720w, assets/img/home/v-scara-natur-sus-1100.jpg 1100w" sizes="(max-width: 720px) 50vw, 25vw" data-full="assets/img/lucrari/scara-natur/06.jpg" alt="Scară din lemn natur, văzută de sus" loading="lazy"></button>
+    <button class="mosaic__item mosaic__d" type="button" data-project="proiect-panouri-relief.html"><img src="assets/img/lucrari/panouri-relief/02-md.jpg" srcset="assets/img/lucrari/panouri-relief/02-md.jpg 900w, assets/img/lucrari/panouri-relief/02.jpg 1350w" sizes="(max-width: 720px) 50vw, 25vw" data-full="assets/img/lucrari/panouri-relief/02.jpg" alt="Panou din lemn sculptat în relief pe CNC" loading="lazy"></button>
+    <button class="mosaic__item mosaic__e" type="button" data-project="proiect-usi-antracit.html"><img src="assets/img/home/v-usa-antracit-720.jpg" srcset="assets/img/home/v-usa-antracit-720.jpg 720w, assets/img/home/v-usa-antracit-1100.jpg 1100w" sizes="(max-width: 720px) 50vw, 25vw" data-full="assets/img/lucrari/usi-antracit/01.jpg" alt="Ușă antracit, deschisă spre bucătărie" loading="lazy" style="object-position: 50% 45%"></button>
+    <button class="mosaic__item mosaic__f" type="button" data-project="proiect-scara-antracit.html"><img src="assets/img/home/scara-antracit-lamele-1280.jpg" srcset="assets/img/home/scara-antracit-lamele-1280.jpg 1280w, assets/img/home/scara-antracit-lamele-1920.jpg 1920w, assets/img/home/scara-antracit-lamele-2720.jpg 2720w" sizes="(max-width: 720px) 100vw, 50vw" data-full="assets/img/lucrari/scara-antracit/02.jpg" alt="Scara antracit, cu lamele pe toată înălțimea" loading="lazy" style="object-position: 50% 60%"></button>
+    <a class="mosaic__item mosaic__all" href="lucrari.html"><span>Toate lucrările, pe categorii</span><svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 20h58M43 3l17 17-17 17"></path></svg></a>
   </div>
 </section>
 
 <section class="section section--paper" id="proiectare">
-  <div class="container">
-    <div class="proiectare__head">
-      <div class="stack">
-        <h2 class="h2">Proiectare 3D</h2>
-        <p class="lead">Fiecare lucrare este desenată în spațiul ei și aprobată în 3D înainte de execuție.</p>
-      </div>
-      <a class="btn btn--ghost" href="#contact">Trimite un proiect</a>
+  <div class="proiectare">
+    <div class="proiectare__text">
+      <h2 class="h2">Proiectare 3D</h2>
+      <p class="lead">Fiecare lucrare este desenată în spațiul ei și aprobată în 3D înainte de execuție.</p>
+      <ol class="steps proiectare__steps">
+        <li><span class="num">01</span><h3>Discuția</h3><p>Câteva fotografii și dimensiunile spațiului. Arhitecții și designerii pot trimite direct planurile și specificațiile.</p></li>
+        <li><span class="num">02</span><h3>Proiect 3D</h3><p>Piesa este desenată pe dimensiunile spațiului și prezentată în randări, până la aprobare.</p></li>
+        <li><span class="num">03</span><h3>Execuție</h3><p>În atelierul din Padeș, de mâna meșterilor și pe utilaje CNC.</p></li>
+        <li><span class="num">04</span><h3>Montaj</h3><p>Livrare și montaj cu echipa noastră, în România, în Germania și în restul Uniunii Europene.</p></li>
+      </ol>
+      <div class="btn-row"><a class="btn btn--ghost" href="#contact">Trimite un proiect</a></div>
     </div>
-    <ol class="steps proiectare__steps">
-      <li><span class="num">01</span><h3>Discuția</h3><p>Câteva fotografii și dimensiunile spațiului. Arhitecții și designerii pot trimite direct planurile și specificațiile.</p></li>
-      <li><span class="num">02</span><h3>Proiect 3D</h3><p>Piesa este desenată pe dimensiunile spațiului și prezentată în randări, până la aprobare.</p></li>
-      <li><span class="num">03</span><h3>Execuție</h3><p>În atelierul din Padeș, de mâna meșterilor și pe utilaje CNC.</p></li>
-      <li><span class="num">04</span><h3>Montaj</h3><p>Livrare și montaj cu echipa noastră, în România, în Germania și în restul Uniunii Europene.</p></li>
-    </ol>
     <div class="proiectare__media">
-      <figure><span class="media viewer3d" data-model3d role="group" aria-label="Model 3D interactiv: mobilier de mansardă cu uși și sertare"><span class="placeholder" style="flex-direction: column; gap: 10px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"></path><path d="M12 22V12M21 7l-9 5-9-5"></path></svg><span data-model3d-status>Modelul 3D se încarcă…</span></span><span class="tags"><span class="tag">Model 3D</span></span></span><figcaption class="fig-cap">Modelul 3D</figcaption></figure>
-      <figure><span class="media"><img src="assets/img/lucrari/mobilier-mansarda/01.jpg" srcset="assets/img/lucrari/mobilier-mansarda/01-md.jpg 937w, assets/img/lucrari/mobilier-mansarda/01.jpg 1200w" sizes="(max-width: 720px) 100vw, (max-width: 1320px) 50vw, 620px" alt="Mobilier de mansardă crem, cu uși și sertare, sub panta acoperișului" loading="lazy" style="object-position: 30% 50%"><span class="tags"><span class="tag tag--muted" title="Piesă reală, prezentată într-un ambient vizualizat digital">Vizualizare</span></span></span><figcaption class="fig-cap">Piesa finală, montată</figcaption></figure>
+      <figure><span class="media viewer3d" data-model3d role="group" aria-label="Model 3D interactiv: mobilier de mansardă cu uși și sertare"><span class="placeholder" style="flex-direction: column; gap: 10px"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"></path><path d="M12 22V12M21 7l-9 5-9-5"></path></svg><span data-model3d-status>Modelul 3D se încarcă…</span></span><span class="tags"><span class="tag">Model 3D</span></span></span></figure>
+      <figure><span class="media"><img src="assets/img/lucrari/mobilier-mansarda/01.jpg" srcset="assets/img/lucrari/mobilier-mansarda/01-md.jpg 937w, assets/img/lucrari/mobilier-mansarda/01.jpg 1200w" sizes="(max-width: 1080px) 50vw, 26vw" alt="Mobilier de mansardă crem, cu uși și sertare, sub panta acoperișului" loading="lazy" style="object-position: 30% 50%"><span class="tags"><span class="tag tag--muted" title="Piesă reală, prezentată într-un ambient vizualizat digital">Vizualizare</span></span></span><figcaption class="fig-cap">Piesa finală, montată</figcaption></figure>
     </div>
   </div>
 </section>
@@ -123,7 +110,6 @@
       <div class="stack">
         <h2 class="h2">Atelier CNC</h2>
         <p class="lead">Debităm și frezăm lemnul după fișierul de proiect, pentru clienți privați, arhitecți și firme.</p>
-        <div class="btn-row btn-row--mid"><a class="btn btn--ghost" href="#contact">Trimite un desen</a><a class="link-arrow" href="atelier.html">Despre atelier</a></div>
       </div>
       <ul class="checks checks--2">
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"></path></svg>Riflaje și lamele decorative</li>
@@ -131,14 +117,15 @@
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"></path></svg>Litere, logo-uri și panouri decorative</li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"></path></svg>Piese după desen tehnic</li>
       </ul>
+      <div class="btn-row btn-row--mid"><a class="btn btn--ghost" href="#contact">Trimite un desen</a><a class="link-arrow" href="atelier.html">Despre atelier</a></div>
     </div>
-    <!-- Videoul și 3 piese făcute pe CNC, toate la aceeași înălțime. Pozele au același crop (2:3) și duc la pagina lucrării. -->
-    <div class="cnc__media">
-      <figure class="clip cnc__video"><video muted loop playsinline preload="none" poster="assets/video/cnc-relief.jpg" data-clip aria-label="Frezare CNC: un panou din lemn masiv sculptat în relief"><source src="assets/video/cnc-relief.mp4" type="video/mp4"></video><figcaption class="fig-cap">Un panou în relief, în lucru</figcaption></figure>
-      <a class="cnc__item" href="proiect-sculpturi-cnc.html"><span><img src="assets/img/lucrari/sculpturi-cnc/01-md.jpg" alt="Sculptură din lemn închis la culoare, frezată pe CNC" loading="lazy"></span>Sculpturi</a>
-      <a class="cnc__item" href="proiect-panouri-relief.html"><span><img src="assets/img/lucrari/panouri-relief/03-md.jpg" alt="Panou din lemn masiv sculptat în relief pe CNC" loading="lazy"></span>Panouri în relief</a>
-      <a class="cnc__item" href="proiect-firma-lemn.html"><span><img src="assets/img/lucrari/firma-lemn/04-md.jpg" alt="Litere gravate în adâncime pe o firmă din lemn masiv" loading="lazy"></span>Firme gravate</a>
-    </div>
+  </div>
+  <!-- Videoul și 3 piese făcute pe CNC, toate la aceeași înălțime. Pozele au același crop (2:3) și duc la pagina lucrării. -->
+  <div class="cnc__media">
+    <figure class="clip cnc__video"><video muted loop playsinline preload="none" poster="assets/video/cnc-relief.jpg" data-clip aria-label="Frezare CNC: un panou din lemn masiv sculptat în relief"><source src="assets/video/cnc-relief.mp4" type="video/mp4"></video><figcaption class="fig-cap">Un panou în relief, în lucru</figcaption></figure>
+    <a class="cnc__item cnc__item--intreg" href="proiect-sculpturi-cnc.html"><span><img src="assets/img/lucrari/sculpturi-cnc/03.jpg" srcset="assets/img/lucrari/sculpturi-cnc/03-md.jpg 687w, assets/img/lucrari/sculpturi-cnc/03.jpg 1031w" sizes="(max-width: 900px) 50vw, 19vw" alt="Sculptură din lemn cu fir auriu, frezată pe CNC" loading="lazy"></span><em>Sculpturi</em></a>
+    <a class="cnc__item" href="proiect-panouri-relief.html"><span><img src="assets/img/lucrari/panouri-relief/03-md.jpg" srcset="assets/img/lucrari/panouri-relief/03-md.jpg 900w, assets/img/lucrari/panouri-relief/03.jpg 1350w" sizes="(max-width: 900px) 50vw, 22vw" alt="Panou din lemn masiv sculptat în relief pe CNC" loading="lazy"></span><em>Panouri în relief</em></a>
+    <a class="cnc__item" href="proiect-firma-lemn.html"><span><img src="assets/img/lucrari/firma-lemn/04-md.jpg" srcset="assets/img/lucrari/firma-lemn/04-md.jpg 900w, assets/img/lucrari/firma-lemn/04.jpg 1229w" sizes="(max-width: 900px) 50vw, 22vw" alt="Litere gravate în adâncime pe o firmă din lemn masiv" loading="lazy"></span><em>Firme gravate</em></a>
   </div>
 </section>
 

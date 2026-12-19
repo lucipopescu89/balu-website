@@ -57,8 +57,11 @@
       target.querySelectorAll('[data-cat]').forEach(function (item) {
         var match = value === 'all' || item.getAttribute('data-cat') === value;
         item.hidden = !match;
-        if (match) shown++;
+        if (match) { shown++; item.setAttribute('data-i', shown); } else item.removeAttribute('data-i');
       });
+      /* pentru grila fără locuri goale (.tiles--lucrari din style.css) */
+      target.setAttribute('data-n', shown);
+      [2, 3, 4].forEach(function (k) { target.setAttribute('data-r' + k, shown % k); });
       buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-filter') === value ? 'true' : 'false'); });
       if (counter) counter.textContent = shown + (shown === 1 ? ' proiect' : ' proiecte');
     }
@@ -383,16 +386,21 @@
   document.querySelectorAll('[data-rotator]').forEach(function (frame) {
     var imgs = frame.querySelectorAll('.frame__img img');
     var cap = frame.querySelector('[data-caption]');
-    if (imgs.length < 2 || reduceMotion) return;
+    if (imgs.length < 2 || (reduceMotion && !frame.querySelector('[data-next]'))) return;
     var cur = 0;
     var interval = Number(frame.getAttribute('data-interval')) || 7000;
     var offset = Number(frame.getAttribute('data-offset')) || 0;
     var busy = false;
+    /* data-srcset: aceeași poză pe mai multe mărimi; browserul o ia pe cea potrivită ecranului */
+    function pune(img) {
+      if (img.getAttribute('data-srcset')) img.srcset = img.getAttribute('data-srcset');
+      img.src = img.getAttribute('data-src');
+    }
     function ready(img, cb) {
       if (img.getAttribute('src') && img.complete && img.naturalWidth) { cb(true); return; }
       img.addEventListener('load', function () { cb(true); }, { once: true });
       img.addEventListener('error', function () { cb(false); }, { once: true });
-      if (!img.getAttribute('src')) img.src = img.getAttribute('data-src');
+      if (!img.getAttribute('src')) pune(img);
     }
     function next() {
       if (busy || document.hidden || !frame.offsetParent) return;
@@ -410,10 +418,17 @@
           setTimeout(function () { cap.textContent = img.alt; cap.style.opacity = '1'; }, 350);
         }
         var after = imgs[(n + 1) % imgs.length];
-        if (!after.getAttribute('src')) after.src = after.getAttribute('data-src');
+        if (!after.getAttribute('src')) pune(after);
       });
     }
-    setTimeout(function () { next(); setInterval(next, interval); }, interval + offset);
+    var timer = reduceMotion ? 0 : setTimeout(function () { next(); timer = setInterval(next, interval); }, interval + offset);
+    /* click pe poză: trece la următoarea, iar schimbarea automată o ia de la capăt */
+    var btn = frame.querySelector('[data-next]');
+    if (btn) btn.addEventListener('click', function () {
+      clearTimeout(timer); clearInterval(timer);
+      next();
+      if (!reduceMotion) timer = setInterval(next, interval);
+    });
   });
 
   /* ---------- tipografie: cum se împart textele pe rânduri ----------

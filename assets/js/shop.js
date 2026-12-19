@@ -6,9 +6,9 @@
   'use strict';
 
   var PRETURI = {
-    'masa-frasin': 10900,   /* Masă din frasin cu îmbinări aparente */
-    'birou-frasin': 11900,  /* Birou din frasin cu sertare suspendate */
-    'masa-rotunda': 6400    /* Masă rotundă joasă cu picior central */
+    'masa-frasin': 4900,    /* Masă din frasin cu îmbinări aparente */
+    'birou-frasin': 6900,   /* Birou din frasin cu sertare suspendate */
+    'masa-rotunda': 3200    /* Masă rotundă joasă cu picior central */
   };
 
   /* Cursul folosit pentru echivalentul orientativ în euro (lei pentru 1 euro) */
