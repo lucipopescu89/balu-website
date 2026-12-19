@@ -319,7 +319,7 @@
         '• Piesă: ' + f.getAttribute('data-product'),
         '• Preț afișat: ' + (priceEl ? priceEl.textContent : 'la cerere'),
         '• Dimensiuni: ' + (alteDimensiuni() ? 'alte dimensiuni – ' + dims : 'ca în fotografii (' + f.getAttribute('data-dims') + ')'),
-        '• Livrare: ' + (f.elements['localitate'].value.trim() || '-'),
+        '• Localitate: ' + (f.elements['localitate'].value.trim() || '-'),
         '• Mesaj: ' + (f.elements['mesaj'].value.trim() || '-'),
         '• Nume: ' + name + ' · Telefon: ' + phone,
         '• Pagina: ' + location.href.split('#')[0]
@@ -381,6 +381,54 @@
       clips.forEach(function (v) { v.muted = true; clipIO.observe(v); });
     }
   }
+
+  /* ---------- mai multe clipuri în același loc (data-clip-set): unul după altul, în buclă ---------- */
+  document.querySelectorAll('[data-clip-set]').forEach(function (set) {
+    var v = [].slice.call(set.querySelectorAll('video'));
+    var cap = set.querySelector('.fig-cap');
+    var cur = 0, vizibil = false;
+    if (!v.length) return;
+    function porneste(x) {
+      var pr = x.play();
+      if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === 'NotAllowedError') x.controls = true; });
+    }
+    function arata(k) {
+      var vechi = v[cur], nou = v[k];
+      cur = k;
+      nou.classList.add('is-on', 'is-sus');
+      if (cap && nou.getAttribute('data-cap')) cap.textContent = nou.getAttribute('data-cap');
+      if (vechi === nou) return;
+      vechi.classList.remove('is-sus');
+      /* clipul vechi rămâne dedesubt până se vede complet cel nou, apoi se întoarce la început */
+      setTimeout(function () { if (v[cur] !== vechi) { vechi.classList.remove('is-on'); vechi.currentTime = 0; } }, 650);
+    }
+    v.forEach(function (x, k) {
+      x.muted = true;
+      if (reduceMotion || !('IntersectionObserver' in window)) x.controls = true;
+      /* clipul următor se descarcă abia când pornește cel dinainte */
+      x.addEventListener('playing', function () {
+        if (k !== cur) arata(k);
+        v[(k + 1) % v.length].preload = 'auto';
+      });
+      x.addEventListener('ended', function () {
+        var urm = v[(k + 1) % v.length];
+        var sursa = urm.querySelector('source');
+        if (urm === x || urm.error || (sursa && sursa.getAttribute('data-lipsa'))) urm = x; /* clipul următor lipsește: se reia cel curent */
+        porneste(urm);
+      });
+      var s = x.querySelector('source');
+      if (s) s.addEventListener('error', function () {
+        s.setAttribute('data-lipsa', '1');
+        if (vizibil && v[cur].ended) porneste(v[cur]);
+      });
+    });
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      vizibil = entries[entries.length - 1].isIntersecting;
+      if (vizibil) porneste(v[cur]);
+      else v.forEach(function (x) { x.pause(); });
+    }, { threshold: 0.2 }).observe(set);
+  });
 
   /* ---------- hero: ramele foto se schimbă pe rând ---------- */
   document.querySelectorAll('[data-rotator]').forEach(function (frame) {

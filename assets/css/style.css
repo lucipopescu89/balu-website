@@ -324,6 +324,12 @@ p, li, dd, blockquote, .lead { text-wrap: pretty; }
 .cnc__media { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, .859fr) repeat(2, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
 .cnc__video { position: relative; min-height: 0; }
 .cnc__media .cnc__video video { flex: 1 1 0; height: 100%; min-height: 0; aspect-ratio: auto; }
+/* mai multe clipuri în același loc: se vede doar cel care rulează (clasa is-on, din main.js) */
+[data-clip-set] video { position: relative; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
+[data-clip-set] video + video { position: absolute; inset: 0; width: 100%; }
+[data-clip-set] video.is-on { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+[data-clip-set] video.is-sus { z-index: 1; }
+[data-clip-set] .fig-cap { z-index: 2; }
 .cnc__item { position: relative; display: block; text-decoration: none; }
 .cnc__item > span { position: relative; display: block; overflow: hidden; height: 100%; aspect-ratio: 2 / 3; background: var(--sand); }
 .cnc__item--intreg > span { aspect-ratio: auto; }
@@ -702,8 +708,6 @@ p, li, dd, blockquote, .lead { text-wrap: pretty; }
 .home #proiectare { padding: 0; }
 .home #galerie, .home #cnc { padding-bottom: 0; }
 .home #galerie { padding-top: 34px; }
-.home .stats .container { padding-top: 24px; padding-bottom: 24px; }
-@media (min-width: 721px) { .home .stats .container { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .home #harta .section-head { align-items: baseline; }
 .home #harta .section-head > div { max-width: none; width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 40px; }
 .home #harta .lead { font-size: 17px; }
