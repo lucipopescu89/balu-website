@@ -1,14 +1,14 @@
 /* AtelierBalu – prețurile din Shop.
    Prețurile sunt în lei, pentru dimensiunile din fotografii.
-   Pentru „Preț la cerere”, se scrie 0 în loc de preț.
+   Pentru „Preț la comandă”, se scrie 0 în loc de preț.
    Fiecare preț apare automat pe pagina Shop, pe pagina piesei și în mesajul de rezervare. */
 (function () {
   'use strict';
 
   var PRETURI = {
-    'masa-frasin': 4900,    /* Masă din frasin cu îmbinări aparente */
-    'birou-frasin': 6900,   /* Birou din frasin cu sertare suspendate */
-    'masa-rotunda': 3200    /* Masă rotundă joasă cu picior central */
+    'masa-frasin': 0,    /* Masă din frasin cu îmbinări aparente */
+    'birou-frasin': 0,   /* Birou din frasin cu sertare suspendate */
+    'masa-rotunda': 0    /* Masă rotundă joasă cu picior central */
   };
 
   /* Cursul folosit pentru echivalentul orientativ în euro (lei pentru 1 euro) */
@@ -18,7 +18,7 @@
 
   document.querySelectorAll('[data-price]').forEach(function (el) {
     var pret = PRETURI[el.getAttribute('data-price')];
-    if (!pret) return; /* rămâne „Preț la cerere” */
+    if (!pret) return; /* rămâne „Preț la comandă” */
     el.textContent = puncte(pret) + ' lei';
     var eur = el.parentNode.querySelector('[data-price-eur]');
     if (eur && CURS_EURO) {

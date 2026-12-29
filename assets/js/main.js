@@ -317,7 +317,7 @@
       var lines = [
         'Bună ziua! Rezervare din Shop-ul AtelierBalu:',
         '• Piesă: ' + f.getAttribute('data-product'),
-        '• Preț afișat: ' + (priceEl ? priceEl.textContent : 'la cerere'),
+        '• Preț: ' + (priceEl ? priceEl.textContent.replace(/^Preț\s+/, '') : 'la comandă'),
         '• Dimensiuni: ' + (alteDimensiuni() ? 'alte dimensiuni – ' + dims : 'ca în fotografii (' + f.getAttribute('data-dims') + ')'),
         '• Localitate: ' + (f.elements['localitate'].value.trim() || '-'),
         '• Mesaj: ' + (f.elements['mesaj'].value.trim() || '-'),

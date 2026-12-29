@@ -10,7 +10,7 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 | `lucrari.html` | Portofoliu cu filtre pe categorii |
 | `proiect-....html` | Câte o pagină pentru fiecare lucrare: poza lată, banda cu descrierea, galeria din margine în margine, proiecte similare |
 | `atelier.html` | Clipul din atelier, povestea, proiectare 3D și atelier CNC |
-| `shop.html` | Shop: piesele de vânzare, cu prețuri (acum 3 mese; obiectele noi se adaugă pe parcurs) |
+| `shop.html` | Shop: piesele de vânzare, cu „Preț la comandă” (acum 3 mese; obiectele noi se adaugă pe parcurs) |
 | `shop-masa-frasin.html`, `shop-birou-frasin.html`, `shop-masa-rotunda.html` | Pagina fiecărei piese din Shop, cu formular de rezervare |
 
 ## Unde se schimbă lucrurile
@@ -31,7 +31,7 @@ Site static (HTML, CSS și puțin JavaScript), fără instalări. Se publică di
 - **Pozele lucrărilor:** în `assets/img/lucrari/`, câte un folder pentru fiecare lucrare (`01.jpg` = poza mare, `01-md.jpg` = varianta mică). Fiecare lucrare are pagina ei (`proiect-....html`), iar cardurile din Lucrări duc la ea. Pozele vechi din `assets/img/` (dsc-, hero-, scari-, usi-, masa-, mansarda-, intrare-) nu mai sunt folosite și se pot șterge.
 - **Logoul:** `assets/img/logo-dark.svg` (header) și `assets/img/logo-light.svg` (footer). Pentru un logo nou se înlocuiesc aceste două fișiere.
 - **Modelul 3D din secțiunea Proiectare 3D (prima pagină):** în `assets/js/model3d.js`. Dimensiunile mobilierului sunt la începutul fișierului, în centimetri (blocul `DIM`), iar culoarea în `CULOARE`. Modelul se încarcă doar când vizitatorul ajunge la secțiune.
-- **Prețurile din Shop:** în `assets/js/shop.js`, în blocul `PRETURI` (în lei, pentru dimensiunile din fotografii). Un preț schimbat acolo apare peste tot: pe pagina Shop, pe pagina piesei și în mesajul de rezervare. Cu `0` în loc de preț, pe site apare „Preț la cerere”. Echivalentul în euro se calculează cu `CURS_EURO` din același fișier.
+- **Prețurile din Shop:** în `assets/js/shop.js`, în blocul `PRETURI` (în lei, pentru dimensiunile din fotografii). Un preț schimbat acolo apare peste tot: pe pagina Shop, pe pagina piesei și în mesajul de rezervare. Acum toate sunt `0`, adică pe site apare „Preț la comandă”. Echivalentul în euro se calculează cu `CURS_EURO` din același fișier.
 - **Termenul pieselor din Shop (10 zile lucrătoare):** în fișierele `shop-....html`, la rândul „Termen”, și în `shop.html`, la pasul „2. Confirmare”.
 - **Textele pieselor din Shop (dimensiuni, esență, descriere):** direct în fișierele `shop-....html`. Formularul de rezervare trimite cererea pe e-mail și o pregătește și pentru WhatsApp, la numărul din `assets/js/main.js` (variabila `WHATSAPP`).
 - **Clipurile video:** în `assets/video/`, câte un `.mp4` scurt, fără sunet, cu poza lui de început (`.jpg`, același nume). Pornesc singure când ajung pe ecran și se opresc când ies. Sunt folosite pe pagina Atelierul (`atelier.mp4`, `proiectare-3d.mp4`, `cnc-frezare.mp4`), pe prima pagină la CNC (`cnc-relief.mp4` și `cnc-frezare.mp4`, unul după altul, în același loc), pe paginile pieselor CNC (`cnc-relief.mp4`, `sculptura-cnc.mp4`, `sculptura-mana.mp4`) și pe paginile scării din lemn natur (`scara-natur.mp4`) și a ușilor natur (`usa-natur.mp4`). Filmările originale sunt în `D:\WORK\BALU\FILMARI MAI VECHI LIVIU` și în `D:\WORK\BALU\POZE WEBSITE\modificate selectate luci\cnc`.
